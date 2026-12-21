@@ -14,6 +14,8 @@ interface Props {
   ogType?: 'website' | 'article'
   // 홈처럼 넓은 쇼케이스 카드를 두는 페이지에서만 본문 폭을 넓힌다.
   wide?: boolean
+  // 검색엔진 구조화 데이터(JSON-LD). 객체 하나 또는 배열을 받는다.
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[]
 }
 
 const {
@@ -21,11 +23,13 @@ const {
   description = site.description,
   ogImage = ogImagePath('/og.png', defaultOgImage),
   ogType = 'website',
-  wide = false
+  wide = false,
+  jsonLd
 } = Astro.props
 const pageTitle = title ? `${title} · ${site.name}` : site.name
 const pageUrl = new URL(Astro.url.pathname, Astro.site)
 const ogImageUrl = new URL(ogImage, Astro.site)
+const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
 ---
 
 <!doctype html>
@@ -47,6 +51,10 @@ const ogImageUrl = new URL(ogImage, Astro.site)
     <meta
       name="description"
       content={description}
+    />
+    <link
+      rel="canonical"
+      href={pageUrl}
     />
     <meta
       property="og:type"
@@ -113,6 +121,13 @@ const ogImageUrl = new URL(ogImage, Astro.site)
       rel="sitemap"
       href="/sitemap-index.xml"
     />
+    {ldList.map(item => (
+      <script
+        is:inline
+        type="application/ld+json"
+        set:html={JSON.stringify(item)}
+      />
+    ))}
     <script is:inline>
       // 첫 페인트 전에 테마를 정해 깜빡임을 막는다. 저장된 선택이 없으면 다크(큐어 아르카나 섀도)로 시작한다.
       ;(() => {

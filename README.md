@@ -17,7 +17,7 @@ TypeScript는 6에 둡니다. `astro check`가 TypeScript 7을 지원하지 않�
 
 ## 로컬 실행
 
-Node 24.21.0(`.node-version`)과 pnpm 12.8.1(`packageManager`)을 씁니다.
+Node 24.22.2(`.node-version`)과 pnpm 12.17.0(`packageManager`)을 씁니다.
 
 ```bash
 pnpm install
@@ -39,6 +39,7 @@ CI가 같은 순서로 돕니다. 커밋할 때는 pre-commit 훅이 바뀐 파�
 pnpm format:check
 pnpm lint
 pnpm type-check
+pnpm test
 pnpm build
 pnpm exec wrangler deploy --dry-run
 ```

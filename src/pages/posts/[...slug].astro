@@ -2,6 +2,7 @@
 import { getEntry, render } from 'astro:content'
 import Layout from '@/layouts/Layout.astro'
 import PrintButton from '@/components/PrintButton.astro'
+import { site } from '@/site'
 import { ogImagePath } from '@/utils/og'
 import { formatDate, getCases, getPosts } from '@/utils/posts'
 
@@ -23,13 +24,34 @@ const cases = project ? await getCases(project.id) : []
 const index = cases.findIndex(item => item.id === post.id)
 const prev = index > 0 ? cases[index - 1] : undefined
 const next = index >= 0 ? cases[index + 1] : undefined
+const ogImage = ogImagePath(`/og/${post.id}.png`, { title, description })
+const postUrl = new URL(Astro.url.pathname, Astro.site).href
+const postJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description,
+  datePublished: pubDate.toISOString(),
+  ...(updatedDate && { dateModified: updatedDate.toISOString() }),
+  inLanguage: 'ko-KR',
+  keywords: tags.join(', '),
+  url: postUrl,
+  image: new URL(ogImage, Astro.site).href,
+  author: {
+    '@type': 'Person',
+    name: '정민규',
+    alternateName: site.name,
+    url: new URL('/', Astro.site).href
+  }
+}
 ---
 
 <Layout
   title={title}
   description={description}
-  ogImage={ogImagePath(`/og/${post.id}.png`, { title, description })}
-  ogType="article">
+  ogImage={ogImage}
+  ogType="article"
+  jsonLd={postJsonLd}>
   <article>
     <header class="border-border border-b pb-6">
       {project && (

@@ -96,15 +96,8 @@ import Button from '@/components/ui/Button.astro'
 </dialog>
 
 <script>
+  import { matchSearchEntries, type SearchEntry } from '@/utils/search'
   import { getSearchAction } from '@/utils/search-key'
-
-  interface Entry {
-    kind: 'post' | 'project'
-    title: string
-    description: string
-    tags: string[]
-    url: string
-  }
 
   const openButton = document.getElementById('search-open')!
   const closeButton = document.getElementById('search-close')!
@@ -113,28 +106,15 @@ import Button from '@/components/ui/Button.astro'
   const list = document.getElementById('search-results')!
   const empty = document.getElementById('search-empty')!
 
-  let entries: Promise<Entry[]> | undefined
-  let results: Entry[] = []
+  let entries: Promise<SearchEntry[]> | undefined
+  let results: SearchEntry[] = []
   let active = 0
 
   const load = () =>
     (entries ??= fetch('/search.json').then(response => {
       if (!response.ok) throw new Error(`search.json ${response.status}`)
-      return response.json() as Promise<Entry[]>
+      return response.json() as Promise<SearchEntry[]>
     }))
-
-  // 모든 검색어가 제목·설명·태그 어딘가에 들어 있는 항목만 남긴다.
-  const match = (all: Entry[], query: string) => {
-    const terms = query.toLowerCase().split(/\s+/).filter(Boolean)
-    return all
-      .filter(entry => {
-        const text = [entry.title, entry.description, ...entry.tags]
-          .join(' ')
-          .toLowerCase()
-        return terms.every(term => text.includes(term))
-      })
-      .slice(0, 8)
-  }
 
   const render = (message = '') => {
     list.replaceChildren(
@@ -181,7 +161,7 @@ import Button from '@/components/ui/Button.astro'
   const update = async () => {
     const query = input.value.trim()
     try {
-      results = match(await load(), query)
+      results = matchSearchEntries(await load(), query)
     } catch {
       entries = undefined
       results = []

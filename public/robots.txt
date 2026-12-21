@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://blog.samu9nai.workers.dev/sitemap-index.xml

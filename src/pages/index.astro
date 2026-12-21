@@ -1,15 +1,18 @@
 ---
 import Layout from '@/layouts/Layout.astro'
+import CopyEmail from '@/components/CopyEmail.astro'
 import Emphasis from '@/components/Emphasis.astro'
 import Monogram from '@/components/Monogram.astro'
 import Button from '@/components/ui/Button.astro'
 import Row from '@/components/ui/Row.astro'
 import SectionHeader from '@/components/ui/SectionHeader.astro'
 import StackChips from '@/components/ui/StackChips.astro'
+import { site } from '@/site'
 import { formatDate, getCases, getPosts } from '@/utils/posts'
 import { formatKind, formatPeriod, getProjects } from '@/utils/projects'
 import { parseResumeRefs } from '@/utils/refs'
 import { getResume } from '@/utils/resume'
+import { stripEmphasis } from '@/utils/text'
 
 const [resume, allProjects, allPosts] = await Promise.all([
   getResume(),
@@ -66,9 +69,37 @@ const posts = allPosts.slice(0, 4)
 const projectNames = new Map(
   allProjects.map(project => [project.id, project.data.name])
 )
+const siteUrl = new URL('/', Astro.site).href
+const homeJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: site.name,
+    description: site.description,
+    url: siteUrl,
+    inLanguage: 'ko-KR'
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: profile.name,
+    alternateName: site.name,
+    jobTitle: profile.title,
+    description: stripEmphasis(profile.summary),
+    url: siteUrl,
+    email: `mailto:${profile.email}`,
+    sameAs: [profile.github],
+    alumniOf: {
+      '@type': 'CollegeOrUniversity',
+      name: '홍익대학교'
+    }
+  }
+]
 ---
 
-<Layout wide>
+<Layout
+  wide
+  jsonLd={homeJsonLd}>
   <section class="pt-2">
     <div
       data-hero
@@ -106,11 +137,10 @@ const projectNames = new Map(
           ↗
         </span>
       </a>
-      <a
-        href={`mailto:${profile.email}`}
-        class="hover:text-accent text-sm press-fade">
-        메일 보내기
-      </a>
+      <CopyEmail
+        email={profile.email}
+        class="text-sm"
+      />
     </div>
   </section>
 

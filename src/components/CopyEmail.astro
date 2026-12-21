@@ -1,0 +1,47 @@
+---
+interface Props {
+  email: string
+  label?: string
+  class?: string
+}
+
+const { email, label = '이메일 복사', class: className } = Astro.props
+---
+
+<button
+  type="button"
+  data-copy-email={email}
+  data-default-label={label}
+  title={`${email} 복사`}
+  class:list={[
+    'hover:text-accent press-fade inline-flex cursor-pointer items-center gap-1.5',
+    className
+  ]}>
+  <span data-copy-label>{label}</span>
+</button>
+
+<script>
+  document
+    .querySelectorAll<HTMLButtonElement>('[data-copy-email]')
+    .forEach(button => {
+      if (button.dataset.copyBound) return
+      button.dataset.copyBound = '1'
+      const email = button.dataset.copyEmail ?? ''
+      const defaultLabel = button.dataset.defaultLabel ?? '이메일 복사'
+      const labelEl = button.querySelector<HTMLElement>('[data-copy-label]')
+      let timer: number | undefined
+
+      button.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(email)
+          if (labelEl) labelEl.textContent = '복사됨 ✓'
+          clearTimeout(timer)
+          timer = window.setTimeout(() => {
+            if (labelEl) labelEl.textContent = defaultLabel
+          }, 1800)
+        } catch {
+          location.href = `mailto:${email}`
+        }
+      })
+    })
+</script>

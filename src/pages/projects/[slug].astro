@@ -6,6 +6,7 @@ import PrintButton from '@/components/PrintButton.astro'
 import Card from '@/components/ui/Card.astro'
 import SectionHeader from '@/components/ui/SectionHeader.astro'
 import StackChips from '@/components/ui/StackChips.astro'
+import { site } from '@/site'
 import { ogImagePath } from '@/utils/og'
 import { getCases } from '@/utils/posts'
 import { formatKind, formatPeriod, getProjects } from '@/utils/projects'
@@ -32,6 +33,21 @@ const linkLabels = { repo: '저장소', docs: '문서', live: '서비스' } as c
 const links = (Object.keys(linkLabels) as (keyof typeof linkLabels)[])
   .filter(key => data.links[key])
   .map(key => ({ label: linkLabels[key], href: data.links[key]! }))
+const projectJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareSourceCode',
+  name: data.name,
+  description: data.summary,
+  ...(data.links.repo && { codeRepository: data.links.repo }),
+  programmingLanguage: data.stack.slice(0, 6),
+  url: new URL(Astro.url.pathname, Astro.site).href,
+  author: {
+    '@type': 'Person',
+    name: '정민규',
+    alternateName: site.name,
+    url: new URL('/', Astro.site).href
+  }
+}
 ---
 
 <Layout
@@ -40,7 +56,8 @@ const links = (Object.keys(linkLabels) as (keyof typeof linkLabels)[])
   ogImage={ogImagePath(`/og/projects/${project.id}.png`, {
     title: data.name,
     description: data.summary
-  })}>
+  })}
+  jsonLd={projectJsonLd}>
   <article>
     <header class="border-border border-b pb-6">
       <div class="flex items-baseline justify-between gap-4">
