@@ -53,6 +53,7 @@ projects:
     work:
       - text: 'Spring Boot 없이 Spring MVC 5.3 애플리케이션을 WAR로 구성하고, Security 필터 체인 · 트랜잭션 · MyBatis · Flyway · Redis를 직접 배선'
         refs: 'PR #2 · #20 · #32'
+        case: 'na-wa-spring-mvc-wiring'
       - text: 'Google · LINE OAuth 2.0/OIDC 로그인 구현 — state · nonce · PKCE는 Redis TTL, 회원 연결은 MySQL, 회전형 refresh 재사용 탐지. 실제 계정으로 브라우저 왕복 확인'
         refs: 'PR #41 · #142 · #220'
         case: 'na-wa-oauth-login'

@@ -9,7 +9,7 @@ tags:
   - datetime
   - frontend
 project: na-wa
-caseOrder: 5
+caseOrder: 6
 ---
 
 > 모양은 비슷해 보여도 의미가 다른 단순 날짜(`YYYY-MM-DD`)와 서버 타임스탬프를 서로 다른 함수로 나누고, 문자열 금액은 `Number`를 거치지 않고 직접 포맷하도록 공용 유틸리티를 정비했습니다.

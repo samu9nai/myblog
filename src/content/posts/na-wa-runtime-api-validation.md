@@ -9,7 +9,7 @@ tags:
   - typescript
   - frontend
 project: na-wa
-caseOrder: 4
+caseOrder: 5
 ---
 
 > 백엔드가 내려 준 `endDate: null` 하나에 탐색 목록 전체가 깨진 뒤, 공용 Axios 계층에 요청별 선택 검증(`responseSchema`)을 붙였습니다. 스키마는 각 도메인 feature가 직접 소유하게 해 기존 API 수십 개를 건드리지 않고 위험한 경계부터 점진적으로 보호했습니다.

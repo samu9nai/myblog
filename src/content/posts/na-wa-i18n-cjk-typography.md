@@ -9,7 +9,7 @@ tags:
   - typography
   - frontend
 project: na-wa
-caseOrder: 6
+caseOrder: 7
 ---
 
 > 방한 외국인 대상 4개 언어(영·일·번체중문·베트남어)를 지원하면서 키 구조 테스트와 화면 문맥 검수를 따로 돌리고, CJK 글꼴은 `unicode-range` 조각으로 셀프 호스팅해 필요한 글자만 내려받도록 구성했습니다.
