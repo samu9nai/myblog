@@ -5,6 +5,7 @@ import PrintButton from '@/components/PrintButton.astro'
 import { site } from '@/site'
 import { ogImagePath } from '@/utils/og'
 import { formatDate, getCases, getPosts } from '@/utils/posts'
+import { estimateReadingMinutes } from '@/utils/reading-time'
 
 export async function getStaticPaths() {
   const posts = await getPosts()
@@ -14,6 +15,7 @@ export async function getStaticPaths() {
 const { post } = Astro.props
 const { title, description, pubDate, updatedDate, tags } = post.data
 const { Content, headings } = await render(post)
+const readingMinutes = estimateReadingMinutes(post.body ?? '')
 const toc = headings.filter(
   heading => heading.depth === 2 || heading.depth === 3
 )
@@ -73,6 +75,7 @@ const postJsonLd = {
               </time>
             </>
           )}
+          {` · 약 ${readingMinutes}분`}
         </span>
         <PrintButton class="shrink-0" />
       </p>
@@ -186,6 +189,32 @@ const postJsonLd = {
 
 <script>
   import { onBeforePrint } from '@/utils/print'
+
+  // 본문 헤딩(h2·h3) 옆에 섹션 앵커 복사 링크(#)를 붙인다.
+  document
+    .querySelectorAll<HTMLElement>('.prose h2[id], .prose h3[id]')
+    .forEach(heading => {
+      const link = document.createElement('a')
+      link.href = `#${heading.id}`
+      link.className = 'heading-anchor print:hidden'
+      link.setAttribute('aria-label', `${heading.textContent ?? ''} 링크 복사`)
+      link.textContent = '#'
+      let timer: number | undefined
+      link.addEventListener('click', async () => {
+        const url = new URL(`#${heading.id}`, location.href).href
+        try {
+          await navigator.clipboard.writeText(url)
+          link.textContent = '✓'
+          clearTimeout(timer)
+          timer = window.setTimeout(() => {
+            link.textContent = '#'
+          }, 1500)
+        } catch {
+          // 클립보드가 막혀 있어도 기본 해시 이동은 그대로 동작한다.
+        }
+      })
+      heading.append(link)
+    })
 
   // mermaid 그림이 있는 글에서만 mermaid를 내려받는다. 테마가 바뀌면 다시 그린다.
   const diagrams = [...document.querySelectorAll<HTMLElement>('pre.mermaid')]

@@ -558,6 +558,15 @@
       }
     }
 
+    & a.heading-anchor {
+      @apply text-muted hover:text-accent ml-2 font-mono text-sm font-normal no-underline opacity-0 transition-opacity duration-150 focus-visible:opacity-100;
+    }
+
+    & h2:hover a.heading-anchor,
+    & h3:hover a.heading-anchor {
+      opacity: 1;
+    }
+
     & ul {
       @apply list-disc pl-6;
     }

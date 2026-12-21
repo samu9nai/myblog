@@ -1,0 +1,259 @@
+---
+// 소때잡 PR #42의 Hibernate lost update 경합(GoalUpdateRaceIntegrationTest)을
+// 홈 카드 안에서 직접 눌러 재현·비교할 수 있는 인터랙티브 시뮬레이터다.
+---
+
+<div
+  data-lost-update-sim
+  class="bg-bg border-border mt-5 rounded-2xl border p-4 font-mono text-xs">
+  <div class="border-border flex flex-wrap items-center justify-between gap-2 border-b pb-2.5">
+    <span class="text-muted">
+      GoalUpdateRaceIntegrationTest.java · PostgreSQL 18
+    </span>
+    <a
+      href="https://github.com/jittaejap/sottaejap-server/pull/42"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="group text-muted hover:text-accent press-fade">
+      server PR #42
+      <span
+        aria-hidden="true"
+        class="nudge-ne ml-0.5">
+        ↗
+      </span>
+    </a>
+  </div>
+
+  <div class="mt-3 flex flex-wrap items-center justify-between gap-2.5">
+    <div
+      role="group"
+      aria-label="수정 적용 여부"
+      class="bg-surface border-border inline-flex rounded-lg border p-0.5 text-[11px]">
+      <button
+        type="button"
+        data-sim-mode="before"
+        aria-pressed="true"
+        class="aria-pressed:bg-fg aria-pressed:text-bg text-muted hover:text-fg press cursor-pointer rounded-md px-2.5 py-1 font-medium">
+        수정 전
+      </button>
+      <button
+        type="button"
+        data-sim-mode="after"
+        aria-pressed="false"
+        class="aria-pressed:bg-gold aria-pressed:text-bg text-muted hover:text-fg press cursor-pointer rounded-md px-2.5 py-1 font-medium">
+        @DynamicUpdate
+      </button>
+    </div>
+
+    <div class="flex items-center gap-3">
+      <span class="text-muted text-[11px]">
+        DB current_amount:{' '}
+        <strong
+          data-sim-db
+          class="text-rose text-sm font-semibold tabular-nums">
+          0
+        </strong>
+      </span>
+      <button
+        type="button"
+        data-sim-run
+        class="border-border bg-surface hover:border-accent hover:text-accent press cursor-pointer rounded-lg border px-2.5 py-1 text-[11px] font-medium">
+        경합 실행 ↻
+      </button>
+    </div>
+  </div>
+
+  <ol class="mt-3 space-y-1.5 text-[11px] leading-relaxed">
+    <li
+      data-sim-step="1"
+      class="bg-surface/75 border-border flex items-baseline justify-between gap-2 rounded-lg border px-3 py-1.5 transition-colors">
+      <span>
+        <span class="text-muted mr-2">1.</span>
+        <span class="text-fg">Tx2 (PUT name)</span> ·{' '}
+        <span class="text-muted">SELECT goal (current = 0)</span>
+      </span>
+      <span
+        data-sim-step-badge="1"
+        class="text-muted shrink-0">
+        read 0
+      </span>
+    </li>
+    <li
+      data-sim-step="2"
+      class="bg-surface/75 border-border flex items-baseline justify-between gap-2 rounded-lg border px-3 py-1.5 transition-colors">
+      <span>
+        <span class="text-muted mr-2">2.</span>
+        <span class="text-gold">Tx1 (REQUIRES_NEW)</span> ·{' '}
+        <span class="text-muted">current_amount + 20000 → COMMIT</span>
+      </span>
+      <span
+        data-sim-step-badge="2"
+        class="text-gold shrink-0">
+        DB = 20000
+      </span>
+    </li>
+    <li
+      data-sim-step="3"
+      class="bg-surface/75 border-border flex items-baseline justify-between gap-2 rounded-lg border px-3 py-1.5 transition-colors">
+      <span class="min-w-0">
+        <span class="text-muted mr-2">3.</span>
+        <span class="text-fg">Tx2 COMMIT</span> ·{' '}
+        <span
+          data-sim-sql
+          class="text-muted">
+          UPDATE SET name = ?, current_amount = 0
+        </span>
+      </span>
+      <span
+        data-sim-step-badge="3"
+        class="text-rose shrink-0">
+        덮어씀 → 0
+      </span>
+    </li>
+  </ol>
+
+  <p
+    data-sim-result
+    aria-live="polite"
+    class="text-rose mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium">
+    <span>FAIL · expected: &lt;20000&gt; but was: &lt;0&gt;</span>
+    <span class="text-muted font-normal">엔티티 4종 회귀 테스트로 고정</span>
+  </p>
+</div>
+
+<script>
+  import { animate } from 'motion'
+
+  const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  document
+    .querySelectorAll<HTMLElement>('[data-lost-update-sim]')
+    .forEach(root => {
+      const modeButtons = [
+        ...root.querySelectorAll<HTMLButtonElement>('[data-sim-mode]')
+      ]
+      const runButton = root.querySelector<HTMLButtonElement>('[data-sim-run]')!
+      const dbEl = root.querySelector<HTMLElement>('[data-sim-db]')!
+      const sqlEl = root.querySelector<HTMLElement>('[data-sim-sql]')!
+      const badge3 = root.querySelector<HTMLElement>(
+        '[data-sim-step-badge="3"]'
+      )!
+      const resultEl = root.querySelector<HTMLElement>('[data-sim-result]')!
+      const resultText = resultEl.firstElementChild as HTMLElement
+      const steps = [1, 2, 3].map(n =>
+        root.querySelector<HTMLElement>(`[data-sim-step="${n}"]`)!
+      )
+
+      let mode: 'before' | 'after' = 'before'
+      let timers: number[] = []
+
+      const clearTimers = () => {
+        timers.forEach(id => clearTimeout(id))
+        timers = []
+      }
+
+      const pulse = (el: HTMLElement) => {
+        if (prefersReduced) return
+        animate(
+          el,
+          { transform: ['scale(0.985)', 'scale(1)'] },
+          { type: 'spring', duration: 0.35, bounce: 0.18 }
+        )
+      }
+
+      const setStepVisual = (activeIdx: number) => {
+        steps.forEach((step, idx) => {
+          const isCurrent = idx === activeIdx
+          const isPast = activeIdx === -1 || idx <= activeIdx
+          step.style.opacity = isPast ? '1' : '0.45'
+          step.style.borderColor = isCurrent ? 'var(--accent)' : ''
+        })
+      }
+
+      const applyFinalState = (target: 'before' | 'after') => {
+        const isAfter = target === 'after'
+        sqlEl.textContent = isAfter
+          ? 'UPDATE SET name = ? (바뀐 컬럼만)'
+          : 'UPDATE SET name = ?, current_amount = 0'
+        badge3.textContent = isAfter ? '유지 → 20000' : '덮어씀 → 0'
+        badge3.className = isAfter ? 'text-gold shrink-0' : 'text-rose shrink-0'
+
+        dbEl.textContent = isAfter ? '20,000' : '0'
+        dbEl.className = isAfter
+          ? 'text-gold text-sm font-semibold tabular-nums'
+          : 'text-rose text-sm font-semibold tabular-nums'
+
+        resultText.textContent = isAfter
+          ? 'PASS · currentAmount = 20000 (실적 유지)'
+          : 'FAIL · expected: <20000> but was: <0>'
+        resultEl.className = isAfter
+          ? 'text-gold mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium'
+          : 'text-rose mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium'
+        setStepVisual(-1)
+      }
+
+      const runSimulation = () => {
+        clearTimers()
+        if (prefersReduced) {
+          applyFinalState(mode)
+          return
+        }
+
+        const isAfter = mode === 'after'
+        sqlEl.textContent = isAfter
+          ? 'UPDATE SET name = ? (바뀐 컬럼만)'
+          : 'UPDATE SET name = ?, current_amount = 0'
+        badge3.textContent = isAfter ? '유지 → 20000' : '덮어씀 → 0'
+        badge3.className = isAfter ? 'text-gold shrink-0' : 'text-rose shrink-0'
+
+        // Step 1: Tx2 reads 0
+        dbEl.textContent = '0'
+        dbEl.className = 'text-muted text-sm font-semibold tabular-nums'
+        resultText.textContent = '실행 중 · 1/3 Tx2가 목표(current = 0) 조회'
+        resultEl.className =
+          'text-muted mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium'
+        setStepVisual(0)
+        pulse(steps[0])
+
+        // Step 2: Tx1 commits +20,000
+        timers.push(
+          window.setTimeout(() => {
+            dbEl.textContent = '20,000'
+            dbEl.className = 'text-gold text-sm font-semibold tabular-nums'
+            resultText.textContent =
+              '실행 중 · 2/3 Tx1이 실적 20,000원 커밋 완료'
+            setStepVisual(1)
+            pulse(steps[1])
+            pulse(dbEl)
+          }, 420)
+        )
+
+        // Step 3: Tx2 commits -> overwrite or preserve
+        timers.push(
+          window.setTimeout(() => {
+            applyFinalState(mode)
+            setStepVisual(2)
+            pulse(steps[2])
+            pulse(dbEl)
+            timers.push(window.setTimeout(() => setStepVisual(-1), 650))
+          }, 920)
+        )
+      }
+
+      modeButtons.forEach(button => {
+        button.addEventListener('click', () => {
+          const next = button.dataset.simMode as 'before' | 'after'
+          mode = next
+          modeButtons.forEach(btn => {
+            btn.setAttribute(
+              'aria-pressed',
+              String(btn.dataset.simMode === mode)
+            )
+          })
+          runSimulation()
+        })
+      })
+
+      runButton.addEventListener('click', runSimulation)
+    })
+</script>
