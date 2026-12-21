@@ -9,8 +9,16 @@ import { formatPeriod } from '@/utils/projects'
 import { currentMonth, getResume } from '@/utils/resume'
 import { stripEmphasis } from '@/utils/text'
 
-const { profile, highlights, experience, projects, education, skills, awards } =
-  await getResume()
+const {
+  profile,
+  highlights,
+  experience,
+  projects,
+  education,
+  skills,
+  certifications,
+  awards
+} = await getResume()
 const careerMonths = totalMonths(experience, currentMonth())
 const githubLabel =
   new URL(profile.github).host + new URL(profile.github).pathname
@@ -124,6 +132,27 @@ const blog = Astro.site ? new URL(Astro.site).host : undefined
             <span class="text-muted font-mono text-sm">
               {formatPeriod(item)}
             </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  {certifications.length > 0 && (
+    <section class="mt-10 print:mt-6 break-inside-avoid">
+      <h2 class="border-border border-b pb-2 text-lg font-bold">자격증</h2>
+      <ul class="mt-4 flex flex-wrap gap-x-6 gap-y-2 print:mt-3">
+        {certifications.map(cert => (
+          <li class="flex items-baseline gap-x-2">
+            <span class="font-semibold">{cert.name}</span>
+            {cert.issuer && (
+              <span class="text-muted text-sm">{cert.issuer}</span>
+            )}
+            {cert.date && (
+              <span class="text-muted font-mono text-sm">
+                {cert.date.replace('-', '.')}
+              </span>
+            )}
           </li>
         ))}
       </ul>

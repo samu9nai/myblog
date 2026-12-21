@@ -4,8 +4,8 @@ import Header from '@/components/Header.astro'
 import Footer from '@/components/Footer.astro'
 import { site } from '@/site'
 import { defaultOgImage, ogImagePath } from '@/utils/og'
-import regularBasic from '@/assets/fonts/hakgyoansim-dunggeunmiso/HakgyoansimDunggeunmiso-R-basic.woff2?url'
-import regularKs from '@/assets/fonts/hakgyoansim-dunggeunmiso/HakgyoansimDunggeunmiso-R-ks.woff2?url'
+import boldBasic from '@/assets/fonts/hakgyoansim-dunggeunmiso/HakgyoansimDunggeunmiso-B-basic.woff2?url'
+import boldKs from '@/assets/fonts/hakgyoansim-dunggeunmiso/HakgyoansimDunggeunmiso-B-ks.woff2?url'
 
 interface Props {
   title?: string
@@ -85,8 +85,8 @@ const ogImageUrl = new URL(ogImage, Astro.site)
       name="twitter:card"
       content="summary_large_image"
     />
-    {/* 본문 글꼴은 CSS를 다 읽은 뒤에야 요청되므로, 거의 모든 페이지에 쓰이는 Regular 두 조각을 미리 받는다. */}
-    {[regularBasic, regularKs].map(href => (
+    {/* 제목·브랜드 포인트에 쓰이는 둥근미소 Bold 두 조각을 미리 받는다. */}
+    {[boldBasic, boldKs].map(href => (
       <link
         rel="preload"
         href={href}

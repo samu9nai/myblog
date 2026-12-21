@@ -12,7 +12,10 @@ export async function getStaticPaths() {
 
 const { post } = Astro.props
 const { title, description, pubDate, updatedDate, tags } = post.data
-const { Content } = await render(post)
+const { Content, headings } = await render(post)
+const toc = headings.filter(
+  heading => heading.depth === 2 || heading.depth === 3
+)
 const project = post.data.project && (await getEntry(post.data.project))
 
 // 같은 프로젝트의 사례 글을 caseOrder 순서로 이어 읽게 한다.
@@ -36,7 +39,7 @@ const next = index >= 0 ? cases[index + 1] : undefined
           ← {project.data.name} 사례 {post.data.caseOrder}
         </a>
       )}
-      <h1 class="text-xl font-bold">{title}</h1>
+      <h1 class="font-display text-xl font-bold print:font-sans">{title}</h1>
       <p class="text-muted mt-3 flex items-baseline justify-between gap-4 font-mono text-sm">
         <span>
           <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
@@ -67,13 +70,42 @@ const next = index >= 0 ? cases[index + 1] : undefined
         </ul>
       )}
     </header>
+    {toc.length >= 3 && (
+      <details class="toc bg-surface/60 border-border mt-6 rounded-xl border px-4 py-3 text-sm print:hidden">
+        <summary class="text-muted hover:text-fg flex cursor-pointer items-center justify-between font-mono text-xs select-none">
+          <span>목차 ({toc.length})</span>
+          <svg
+            class="toc-chevron size-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true">
+            <path d="m9 18 6-6-6-6"></path>
+          </svg>
+        </summary>
+        <ol class="mt-3 space-y-1.5 border-t border-border pt-3">
+          {toc.map(item => (
+            <li class:list={[item.depth === 3 && 'pl-4']}>
+              <a
+                href={`#${item.slug}`}
+                class="text-muted hover:text-accent press-fade block">
+                {item.text}
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    )}
     <div class="prose mt-8">
       <Content />
     </div>
-    {(prev || next) && (
+    {prev || next ? (
       <nav
         aria-label="같은 프로젝트의 다른 사례"
-        class="border-border mt-16 grid gap-4 border-t pt-6 text-sm sm:grid-cols-2">
+        class="border-border mt-16 grid gap-4 border-t pt-6 text-sm sm:grid-cols-2 print:hidden">
         {prev ? (
           <a
             href={`/posts/${prev.id}/`}
@@ -111,6 +143,21 @@ const next = index >= 0 ? cases[index + 1] : undefined
           </a>
         )}
       </nav>
+    ) : (
+      <nav
+        aria-label="글 목록으로 돌아가기"
+        class="border-border mt-16 border-t pt-6 text-sm print:hidden">
+        <a
+          href="/posts/"
+          class="text-muted hover:text-accent press-fade group inline-flex items-center gap-1">
+          <span
+            aria-hidden="true"
+            class="nudge-w">
+            ←
+          </span>
+          글 전체 보기
+        </a>
+      </nav>
     )}
   </article>
 </Layout>
@@ -122,18 +169,38 @@ const next = index >= 0 ? cases[index + 1] : undefined
   const diagrams = [...document.querySelectorAll<HTMLElement>('pre.mermaid')]
   diagrams.forEach(diagram => diagram.classList.add('is-pending'))
 
-  // 본문 폭을 넘는 그림은 오른쪽 끝을 흐려서 가로로 더 있다는 것을 보여 준다. 끝까지 밀면 걷는다.
-  const markScrollable = () => {
-    diagrams.forEach(diagram => {
-      const update = () =>
-        diagram.classList.toggle(
+  // 본문 폭을 넘는 그림·표는 오른쪽 끝을 흐려서 가로로 더 있다는 것을 보여 준다. 끝까지 밀면 걷는다.
+  const bindScrollFade = (elements: HTMLElement[]) => {
+    const updateAll = () => {
+      elements.forEach(el => {
+        el.classList.toggle(
           'is-clipped',
-          diagram.scrollLeft + diagram.clientWidth < diagram.scrollWidth - 1
+          el.scrollLeft + el.clientWidth < el.scrollWidth - 1
         )
-      update()
-      diagram.onscroll = update
+      })
+    }
+    elements.forEach(el => {
+      el.onscroll = () => {
+        el.classList.toggle(
+          'is-clipped',
+          el.scrollLeft + el.clientWidth < el.scrollWidth - 1
+        )
+      }
     })
+    updateAll()
+    return updateAll
   }
+
+  const tables = [...document.querySelectorAll<HTMLElement>('.prose table')]
+  const updateTables = bindScrollFade(tables)
+  let updateDiagrams = () => {}
+  const markScrollable = () => {
+    updateDiagrams = bindScrollFade(diagrams)
+  }
+  addEventListener('resize', () => {
+    updateTables()
+    updateDiagrams()
+  })
 
   const themeVariables = () => {
     const token = (name: string) =>

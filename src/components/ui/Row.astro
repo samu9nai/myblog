@@ -4,6 +4,7 @@ interface Props {
   href?: string
   layout?: keyof typeof layouts
   class?: string
+  'data-project'?: string
 }
 
 // split: 모바일에서는 위아래로 쌓고 넓은 화면에서 왼쪽 제목·오른쪽 메타. inline: 늘 한 줄. block: 직접 배치.
@@ -14,11 +15,18 @@ const layouts = {
   block: 'block'
 }
 
-const { href, layout = 'split', class: className } = Astro.props
+const {
+  href,
+  layout = 'split',
+  class: className,
+  'data-project': dataProject
+} = Astro.props
 const Tag = href ? 'a' : 'div'
 ---
 
-<li class="border-border border-b">
+<li
+  class="border-border border-b"
+  data-project={dataProject}>
   <Tag
     href={href}
     class:list={[

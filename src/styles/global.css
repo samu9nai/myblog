@@ -155,21 +155,24 @@
   --color-star: var(--star);
   --color-mark: var(--mark);
 
-  /* 둥근미소는 같은 px에서 한글이 5%쯤 작고 획이 가늘어서, 글자 크기 단계를 한 칸씩 올렸다. */
-  --text-xs: 0.8125rem;
+  /* 본문은 정돈된 산세리프, 제목·브랜드 포인트는 둥근미소(font-display)로 나눈다. */
+  --text-xs: 0.75rem;
   --text-xs--line-height: 1.5;
-  --text-sm: 0.9375rem;
+  --text-sm: 0.875rem;
   --text-sm--line-height: 1.6;
-  --text-base: 1.0625rem;
-  --text-base--line-height: 1.65;
-  --text-lg: 1.1875rem;
-  --text-lg--line-height: 1.55;
-  --text-xl: 1.375rem;
-  --text-xl--line-height: 1.4;
+  --text-base: 1rem;
+  --text-base--line-height: 1.7;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.45;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.35;
 
-  --font-sans:
+  --font-display:
     'Hakgyoansim Dunggeunmiso', 'Apple SD Gothic Neo', 'Noto Sans KR',
     system-ui, sans-serif;
+  --font-sans:
+    'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR',
+    'Malgun Gothic', system-ui, sans-serif;
   --font-mono:
     'Maple Mono', 'D2Coding', ui-monospace, Menlo, Consolas, monospace;
 }
@@ -454,6 +457,23 @@
     }
   }
 
+  /* 접이식 목차(TOC) 화살표 */
+  .toc > summary {
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+  }
+
+  .toc-chevron {
+    transition: transform 180ms var(--ease-out);
+  }
+
+  .toc[open] .toc-chevron {
+    transform: rotate(90deg);
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .press:active,
     .press-soft:active {
@@ -469,6 +489,10 @@
     .dialog-pop {
       --pop-scale: 1;
     }
+
+    .toc-chevron {
+      transition: none;
+    }
   }
 }
 
@@ -482,11 +506,11 @@
     }
 
     & h2 {
-      @apply mt-12 text-lg font-bold;
+      @apply font-display mt-12 scroll-mt-8 text-lg font-bold print:font-sans;
     }
 
     & h3 {
-      @apply mt-8 text-base font-bold;
+      @apply mt-8 scroll-mt-8 text-base font-bold;
     }
 
     /* .press-fade와 같은 누름 피드백 */
@@ -516,12 +540,27 @@
       @apply border-border text-muted border-l-4 pl-4;
     }
 
+    /* 글 첫머리의 요약·성과 인용구는 본문보다 흐려지지 않게 강조 카드로 띄운다. */
+    & > blockquote:first-child {
+      @apply bg-surface border-gold text-fg rounded-r-xl border-l-[3px] px-4 py-3.5 text-sm leading-relaxed;
+
+      & strong {
+        @apply text-fg font-semibold;
+      }
+    }
+
     & :not(pre) > code {
       @apply bg-surface rounded px-1.5 py-0.5 font-mono text-[0.9em];
     }
 
     & table {
       @apply block w-full overflow-x-auto text-sm;
+      mask-image: linear-gradient(to right, #000 var(--fade), transparent);
+      transition: --fade 200ms var(--ease-out);
+
+      &.is-clipped {
+        --fade: 92%;
+      }
     }
 
     & th,
@@ -567,6 +606,11 @@
 
 /* 인쇄할 때는 가로 스크롤 대신 종이 폭에 맞춰 줄이고, 그림을 쪽 사이에서 자르지 않는다. */
 @media print {
+  .prose table {
+    overflow: visible;
+    mask-image: none;
+  }
+
   .prose pre.mermaid {
     overflow: visible;
     mask-image: none;

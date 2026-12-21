@@ -21,10 +21,13 @@ const projectNames = new Map(
 )
 ---
 
-<ul class="border-border mt-6 border-t">
+<ul
+  id="post-list"
+  class="border-border mt-6 border-t">
   {posts.map(post => (
     <Row
       href={`/posts/${post.id}/`}
+      data-project={post.data.project?.id ?? 'general'}
       class="py-4">
       <span class="min-w-0">
         <Heading class="group-hover:text-accent font-medium transition-colors">

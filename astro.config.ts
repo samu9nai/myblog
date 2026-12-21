@@ -12,12 +12,12 @@ export default defineConfig({
     processor: satteri({ mdastPlugins: [mermaidBlocks] })
   },
   integrations: [
-    // 예전 블로그 설정을 그대로 옮겼다. 라이트 모드에서도 코드 블록은 어두운 테마 하나를 쓴다.
+    // 사이트 테마(data-theme)에 맞춰 다크(mocha)와 라이트(latte) 코드 블록을 전환한다.
     astroExpressiveCode({
-      themes: ['catppuccin-mocha'],
+      themes: ['catppuccin-mocha', 'catppuccin-latte'],
       emitExternalStylesheet: false,
       useDarkModeMediaQuery: false,
-      themeCssSelector: false,
+      themeCssSelector: theme => `[data-theme='${theme.type}']`,
       defaultProps: {
         wrap: false
       },
@@ -35,7 +35,7 @@ export default defineConfig({
         codeLineHeight: '1.65',
         focusBorder: 'var(--accent)',
         uiFontFamily:
-          '"Hakgyoansim Dunggeunmiso", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif',
+          '"Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif',
         uiFontSize: '0.75rem',
         frames: {
           editorActiveTabIndicatorTopColor: 'var(--accent)',

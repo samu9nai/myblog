@@ -16,6 +16,8 @@ const { highlights } = Astro.props
         link ? (
           <a
             href={link}
+            target="_blank"
+            rel="noopener noreferrer"
             class="text-muted hover:text-accent ml-2 font-mono text-xs whitespace-nowrap underline underline-offset-4 press-fade">
             {source ?? '근거'}
           </a>

@@ -8,16 +8,17 @@ export const onBeforePrint = (hook: Hook) => {
 }
 
 /**
- * 준비할 일이 있으면 화면을 라이트 테마로 바꿔 끝낸 뒤 인쇄 창을 연다.
- * 인쇄 창이 닫히면 원래 테마로 돌린다.
+ * 화면을 라이트 테마로 바꿔 인쇄 준비(예: mermaid 재렌더링, 코드 블록 라이트 테마)를 끝낸 뒤
+ * 인쇄 창을 연다. 인쇄 창이 닫히면 원래 테마로 돌린다.
  */
 export async function printPage() {
-  if (hooks.length === 0) {
+  const root = document.documentElement
+  const theme = root.dataset.theme
+  const needsLight = theme === 'dark' || hooks.length > 0
+  if (!needsLight) {
     window.print()
     return
   }
-  const root = document.documentElement
-  const theme = root.dataset.theme
   root.dataset.theme = 'light'
   addEventListener(
     'afterprint',
@@ -33,7 +34,8 @@ export async function printPage() {
 
 // ⌘P·Ctrl+P도 같은 길로 보낸다. 브라우저 메뉴의 인쇄는 가로챌 수 없다.
 addEventListener('keydown', event => {
-  if (hooks.length === 0) return
+  if (document.documentElement.dataset.theme !== 'dark' && hooks.length === 0)
+    return
   if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== 'p')
     return
   event.preventDefault()

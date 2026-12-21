@@ -7,7 +7,8 @@ import Button from '@/components/ui/Button.astro'
   id="search-open"
   aria-label="검색"
   aria-keyshortcuts="Meta+K Control+K"
-  title="검색 (⌘K)">
+  title="검색 (⌘K)"
+  class="flex items-center gap-1.5">
   <svg
     class="size-4"
     viewBox="0 0 24 24"
@@ -22,24 +23,57 @@ import Button from '@/components/ui/Button.astro'
       r="7"></circle>
     <path d="m20 20-3.5-3.5"></path>
   </svg>
+  <kbd class="hidden sm:inline">⌘K</kbd>
 </Button>
 
 <dialog
   id="search-dialog"
   aria-label="글과 프로젝트 검색"
-  class="dialog-pop bg-bg dark:bg-surface text-fg border-border mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl rounded-lg border p-0 backdrop:bg-black/60">
-  <input
-    id="search-input"
-    type="search"
-    role="combobox"
-    aria-expanded="true"
-    aria-controls="search-results"
-    aria-autocomplete="list"
-    aria-label="검색어"
-    placeholder="제목, 설명, 태그, 기술 스택으로 찾기"
-    autocomplete="off"
-    class="border-border placeholder:text-muted w-full border-b bg-transparent px-4 py-3 outline-none [&::-webkit-search-cancel-button]:appearance-none"
-  />
+  class="dialog-pop bg-bg dark:bg-surface text-fg border-border mx-auto mt-[12vh] w-[calc(100%-2rem)] max-w-xl rounded-xl border p-0 backdrop:bg-black/60">
+  <div class="border-border flex items-center gap-2 border-b px-4">
+    <svg
+      class="text-muted size-4 shrink-0"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      aria-hidden="true">
+      <circle
+        cx="11"
+        cy="11"
+        r="7"></circle>
+      <path d="m20 20-3.5-3.5"></path>
+    </svg>
+    <input
+      id="search-input"
+      type="search"
+      role="combobox"
+      aria-expanded="true"
+      aria-controls="search-results"
+      aria-autocomplete="list"
+      aria-label="검색어"
+      placeholder="제목, 설명, 태그, 기술 스택으로 찾기"
+      autocomplete="off"
+      class="placeholder:text-muted w-full bg-transparent py-3 outline-none [&::-webkit-search-cancel-button]:appearance-none"
+    />
+    <button
+      id="search-close"
+      type="button"
+      aria-label="검색 닫기"
+      class="text-muted hover:text-fg hover:bg-surface dark:hover:bg-bg press -mr-1.5 shrink-0 cursor-pointer rounded-md p-1.5">
+      <svg
+        class="size-4"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        aria-hidden="true">
+        <path d="M18 6 6 18M6 6l12 12"></path>
+      </svg>
+    </button>
+  </div>
   <ul
     id="search-results"
     role="listbox"
@@ -48,6 +82,17 @@ import Button from '@/components/ui/Button.astro'
   <p
     id="search-empty"
     class="text-muted hidden px-4 pb-4 text-sm"></p>
+  <div class="border-border text-muted hidden items-center gap-4 border-t px-4 py-2 text-xs sm:flex">
+    <span>
+      <kbd>↑</kbd> <kbd>↓</kbd> 이동
+    </span>
+    <span>
+      <kbd>Enter</kbd> 열기
+    </span>
+    <span>
+      <kbd>Esc</kbd> 닫기
+    </span>
+  </div>
 </dialog>
 
 <script>
@@ -62,6 +107,7 @@ import Button from '@/components/ui/Button.astro'
   }
 
   const openButton = document.getElementById('search-open')!
+  const closeButton = document.getElementById('search-close')!
   const dialog = document.getElementById('search-dialog') as HTMLDialogElement
   const input = document.getElementById('search-input') as HTMLInputElement
   const list = document.getElementById('search-results')!
@@ -166,6 +212,7 @@ import Button from '@/components/ui/Button.astro'
   }
 
   openButton.addEventListener('click', () => open(false))
+  closeButton.addEventListener('click', () => dialog.close())
 
   document.addEventListener('keydown', event => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {

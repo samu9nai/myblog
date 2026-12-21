@@ -125,6 +125,8 @@ const resume = defineCollection({
           text: z.string(),
           // 홈에서 한 줄로 보여 줄 짧은 문장이다. 없으면 text를 쓴다.
           short: z.string().optional(),
+          // 있으면 홈에서 행 전체가 내부 사례 글로 연결된다.
+          case: reference('posts').optional(),
           source: z.string().optional(),
           link: z.url().optional(),
           additionalSources: z
@@ -163,6 +165,15 @@ const resume = defineCollection({
     skills: z
       .array(z.object({ group: z.string(), items: z.array(z.string()).min(1) }))
       .min(1),
+    certifications: z
+      .array(
+        z.object({
+          name: z.string(),
+          issuer: z.string().optional(),
+          date: month.optional()
+        })
+      )
+      .default([]),
     awards: z
       .array(
         z.object({

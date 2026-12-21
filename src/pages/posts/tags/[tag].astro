@@ -19,6 +19,11 @@ const { posts } = Astro.props
 <Layout
   title={`#${tag}`}
   description={`${tag} 태그가 붙은 글`}>
+  <a
+    href="/posts/"
+    class="text-muted hover:text-accent mb-3 inline-block text-sm press-fade">
+    ← 글 전체 보기
+  </a>
   <h1 class="font-mono text-xl font-bold">#{tag}</h1>
   <p class="text-muted mt-1 text-sm">글 {posts.length}개</p>
   <PostList posts={posts} />

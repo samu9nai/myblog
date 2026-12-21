@@ -15,12 +15,12 @@ const isCurrent = (href: string) => path.startsWith(href)
   </a>
   <nav
     aria-label="주 메뉴"
-    class="flex items-center gap-5 text-sm">
+    class="flex items-center gap-3.5 text-sm sm:gap-5">
     {nav.map(item => (
       <a
         href={item.href}
         aria-current={isCurrent(item.href) ? 'page' : undefined}
-        class="text-muted hover:text-fg aria-[current=page]:text-fg press-fade">
+        class="text-muted hover:text-fg aria-[current=page]:text-fg aria-[current=page]:decoration-gold press-fade aria-[current=page]:font-medium aria-[current=page]:underline aria-[current=page]:decoration-2 aria-[current=page]:underline-offset-8">
         {item.label}
       </a>
     ))}

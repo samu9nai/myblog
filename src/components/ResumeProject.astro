@@ -1,6 +1,7 @@
 ---
 import { getEntry, type CollectionEntry } from 'astro:content'
 import { formatPeriod } from '@/utils/projects'
+import { parseResumeRefs } from '@/utils/refs'
 
 type Item = CollectionEntry<'resume'>['data']['projects'][number]
 
@@ -9,6 +10,8 @@ interface Props {
 }
 
 const { item } = Astro.props
+const projectEntry = item.project && (await getEntry(item.project))
+const repo = projectEntry?.data.links.repo
 const facts = [
   ['소속', item.context],
   ['역할', item.role],
@@ -18,6 +21,7 @@ const facts = [
 const work = await Promise.all(
   item.work.map(async line => ({
     ...line,
+    parsedRefs: line.refs ? parseResumeRefs(line.refs, repo) : [],
     case: line.case && (await getEntry(line.case))
   }))
 )
@@ -54,9 +58,24 @@ const work = await Promise.all(
     {work.map(line => (
       <li class="break-inside-avoid">
         {line.text}
-        {line.refs && (
+        {line.parsedRefs.length > 0 && (
           <span class="text-muted ml-2 font-mono text-xs whitespace-nowrap">
-            {line.refs}
+            {line.parsedRefs.map((ref, idx) => (
+              <>
+                {idx > 0 && ' · '}
+                {ref.url ? (
+                  <a
+                    href={ref.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="hover:text-accent underline-offset-4 press-fade hover:underline">
+                    {ref.label}
+                  </a>
+                ) : (
+                  ref.label
+                )}
+              </>
+            ))}
           </span>
         )}
         {line.case && (

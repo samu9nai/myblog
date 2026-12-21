@@ -44,7 +44,9 @@ const links = (Object.keys(linkLabels) as (keyof typeof linkLabels)[])
   <article>
     <header class="border-border border-b pb-6">
       <div class="flex items-baseline justify-between gap-4">
-        <h1 class="text-xl font-bold">{data.name}</h1>
+        <h1 class="font-display text-xl font-bold print:font-sans">
+          {data.name}
+        </h1>
         <PrintButton class="shrink-0 font-mono text-sm" />
       </div>
       <p class="text-muted mt-2">{data.summary}</p>
@@ -84,8 +86,15 @@ const links = (Object.keys(linkLabels) as (keyof typeof linkLabels)[])
               {links.map(link => (
                 <a
                   href={link.href}
-                  class="press-fade text-accent underline underline-offset-4">
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="group press-fade text-accent underline underline-offset-4">
                   {link.label}
+                  <span
+                    aria-hidden="true"
+                    class="nudge-ne ml-0.5 inline-block no-underline">
+                    ↗
+                  </span>
                 </a>
               ))}
             </dd>
@@ -101,7 +110,7 @@ const links = (Object.keys(linkLabels) as (keyof typeof linkLabels)[])
       </div>
     </section>
 
-    {data.kind === 'team' && (
+    {data.kind === 'team' ? (
       <section class="mt-12">
         <SectionHeader label="boundary" />
         <Card class="mt-4">
@@ -116,6 +125,8 @@ const links = (Object.keys(linkLabels) as (keyof typeof linkLabels)[])
                     ref.url ? (
                       <a
                         href={ref.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
                         class="text-muted hover:text-accent ml-1.5 font-mono text-xs whitespace-nowrap underline-offset-4 press-fade hover:underline">
                         {ref.label}
                       </a>
@@ -138,6 +149,20 @@ const links = (Object.keys(linkLabels) as (keyof typeof linkLabels)[])
           </ul>
         </div>
       </section>
+    ) : (
+      data.role.length > 0 && (
+        <section class="mt-12">
+          <SectionHeader label="role" />
+          <Card class="mt-4">
+            <h3 class="font-bold">주요 작업</h3>
+            <ul class="mt-2 list-disc space-y-1.5 pl-5 text-sm leading-relaxed">
+              {data.role.map(item => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </Card>
+        </section>
+      )
     )}
 
     {cases.length > 0 && (

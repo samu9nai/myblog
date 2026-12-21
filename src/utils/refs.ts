@@ -24,3 +24,25 @@ export function splitRefs(item: string, repo?: string) {
   })
   return { text: match[1], refs }
 }
+
+/**
+ * 이력서 근거 문자열('PR #41 · #142', 'server PR #6 · #10', '커밋 38360eb · 5838882')을
+ * 링크 목록으로 나눈다. repo가 없으면 링크 없이 원문만 돌려준다.
+ */
+export function parseResumeRefs(refs: string, repo?: string): Ref[] {
+  if (!repo) return [{ label: refs }]
+  const isCommit = refs.trim().startsWith('커밋')
+  return refs
+    .split('·')
+    .map(part => part.trim())
+    .filter(Boolean)
+    .map(label => {
+      const pr = label.match(/#(\d+)/)?.[1]
+      if (pr) return { label, url: `${repo}/pull/${pr}` }
+      const sha = isCommit
+        ? label.match(/\b([0-9a-f]{7,40})\b/i)?.[1]
+        : undefined
+      if (sha) return { label, url: `${repo}/commit/${sha}` }
+      return { label }
+    })
+}
