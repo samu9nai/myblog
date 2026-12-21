@@ -5,3 +5,11 @@ allowBuilds:
   sharp: true
   # wrangler dev가 로컬에서 Workers 런타임을 띄울 때 쓰는 바이너리를 내려받는다.
   workerd: true
+
+overrides:
+  # satori 0.63과 @shuding/opentype.js가 fflate 0.7.3에 묶여 있다. GHSA-px8p-9vwx-vf98(ZIP64 무한 루프) 해소.
+  fflate@<0.7.5: 0.8.3
+  # wrangler>miniflare가 ws 8.21.0을 고정한다. GHSA-37g9-w4hg-h9qr 해소.
+  ws@>=8.0.0 <8.23.0: ^8.23.0
+  # astro>svgo 4.1이 css-what ^7.0.0을 요구한다. GHSA-4x64-245j-54h4·2xp8-p559-r942·9j36-46c5-8qff 해소.
+  css-what@<8.1.0: ^8.1.0
