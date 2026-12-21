@@ -620,9 +620,10 @@
       @apply border-border my-10;
     }
 
-    /* 그리기 전에는 mermaid 원문이 잠깐 보인다. */
-    & pre.mermaid {
-      @apply text-muted flex justify-center-safe overflow-x-auto font-mono text-sm;
+    /* 빌드 타임에 그린 정적 SVG 다이어그램. 사이트 CSS 토큰(--bg, --fg, --surface 등)을 그대로 상속한다. */
+    & .mermaid-diagram {
+      @apply flex justify-center-safe overflow-x-auto;
+      --line: var(--muted);
 
       & > svg {
         @apply max-w-none shrink-0;
@@ -635,15 +636,6 @@
       &.is-clipped {
         --fade: 88%;
       }
-
-      /* 그리기 전 원문은 숨기고, 그림은 200ms에 걸쳐 나타난다. 스크립트가 붙인 클래스라 JS가 없으면 원문이 보인다. */
-      &.is-pending {
-        @apply min-h-32 text-transparent;
-      }
-
-      & > svg {
-        animation: fade-in 200ms var(--ease-out);
-      }
     }
   }
 }
@@ -655,7 +647,7 @@
     mask-image: none;
   }
 
-  .prose pre.mermaid {
+  .prose .mermaid-diagram {
     overflow: visible;
     mask-image: none;
     break-inside: avoid;
@@ -663,12 +655,6 @@
     & > svg {
       max-width: 100%;
       height: auto;
-      animation: none;
-    }
-
-    /* 그리기 전에 인쇄하면(브라우저 메뉴의 인쇄) 빈칸 대신 원문을 찍는다. */
-    &.is-pending {
-      color: var(--muted);
     }
   }
 }
@@ -762,9 +748,5 @@
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(root) {
     animation-duration: 150ms;
-  }
-
-  .prose pre.mermaid > svg {
-    animation: none;
   }
 }
