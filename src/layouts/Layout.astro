@@ -4,21 +4,24 @@ import Header from '@/components/Header.astro'
 import Footer from '@/components/Footer.astro'
 import { site } from '@/site'
 import { defaultOgImage, ogImagePath } from '@/utils/og'
-import boldBasic from '@/assets/fonts/hakgyoansim-dunggeunmiso/HakgyoansimDunggeunmiso-B-basic.woff2?url'
-import boldKs from '@/assets/fonts/hakgyoansim-dunggeunmiso/HakgyoansimDunggeunmiso-B-ks.woff2?url'
+import regularBasic from '@/assets/fonts/hakgyoansim-dunggeunmiso/HakgyoansimDunggeunmiso-R-basic.woff2?url'
+import regularKs from '@/assets/fonts/hakgyoansim-dunggeunmiso/HakgyoansimDunggeunmiso-R-ks.woff2?url'
 
 interface Props {
   title?: string
   description?: string
   ogImage?: string
   ogType?: 'website' | 'article'
+  // 홈처럼 넓은 쇼케이스 카드를 두는 페이지에서만 본문 폭을 넓힌다.
+  wide?: boolean
 }
 
 const {
   title,
   description = site.description,
   ogImage = ogImagePath('/og.png', defaultOgImage),
-  ogType = 'website'
+  ogType = 'website',
+  wide = false
 } = Astro.props
 const pageTitle = title ? `${title} · ${site.name}` : site.name
 const pageUrl = new URL(Astro.url.pathname, Astro.site)
@@ -85,8 +88,8 @@ const ogImageUrl = new URL(ogImage, Astro.site)
       name="twitter:card"
       content="summary_large_image"
     />
-    {/* 제목·브랜드 포인트에 쓰이는 둥근미소 Bold 두 조각을 미리 받는다. */}
-    {[boldBasic, boldKs].map(href => (
+    {/* 화면 기본 글꼴인 둥근미소 Regular 두 조각을 미리 받는다. */}
+    {[regularBasic, regularKs].map(href => (
       <link
         rel="preload"
         href={href}
@@ -130,7 +133,11 @@ const ogImageUrl = new URL(ogImage, Astro.site)
       class="bg-fg text-bg sr-only rounded px-3 py-2 focus:not-sr-only focus:fixed focus:top-4 focus:left-4">
       본문으로 건너뛰기
     </a>
-    <div class="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4">
+    <div
+      class:list={[
+        'mx-auto flex w-full flex-1 flex-col px-4',
+        wide ? 'max-w-3xl' : 'max-w-2xl'
+      ]}>
       <Header />
       <main
         id="main"

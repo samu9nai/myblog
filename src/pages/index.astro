@@ -3,36 +3,96 @@ import Layout from '@/layouts/Layout.astro'
 import Emphasis from '@/components/Emphasis.astro'
 import Monogram from '@/components/Monogram.astro'
 import Button from '@/components/ui/Button.astro'
-import Card from '@/components/ui/Card.astro'
 import Row from '@/components/ui/Row.astro'
 import SectionHeader from '@/components/ui/SectionHeader.astro'
 import StackChips from '@/components/ui/StackChips.astro'
 import { formatDate, getCases, getPosts } from '@/utils/posts'
 import { formatKind, formatPeriod, getProjects } from '@/utils/projects'
+import { parseResumeRefs } from '@/utils/refs'
 import { getResume } from '@/utils/resume'
 
-const resume = await getResume()
-const { profile, highlights } = resume
-const [featured, ...projects] = (await getProjects()).slice(0, 3)
-const featuredCases = featured ? (await getCases(featured.id)).length : 0
-const posts = (await getPosts()).slice(0, 3)
+const [resume, allProjects, allPosts] = await Promise.all([
+  getResume(),
+  getProjects(),
+  getPosts()
+])
+const { profile } = resume
+const projectMap = new Map(allProjects.map(project => [project.id, project]))
+const resumeProjectMap = new Map(
+  resume.projects
+    .filter(item => item.project)
+    .map(item => [item.project!.id, item])
+)
+
+// 홈 대표 작업 2개(소때잡 · NA-WA). 백엔드 핵심 사례가 먼저 보이도록 배치한다.
+const featuredIds = ['jittaejap', 'na-wa'] as const
+const featuredWork = await Promise.all(
+  featuredIds.map(async id => {
+    const project = projectMap.get(id)
+    if (!project) return undefined
+    const resumeItem = resumeProjectMap.get(id)
+    const cases = await getCases(id)
+    const repo = project.data.links.repo
+    const work = (resumeItem?.work ?? []).map(line => ({
+      text: line.text,
+      caseId: line.case?.id,
+      refs: line.refs ? parseResumeRefs(line.refs, repo) : []
+    }))
+    return {
+      id,
+      project,
+      resumeItem,
+      cases,
+      work
+    }
+  })
+).then(list =>
+  list.filter((item): item is NonNullable<typeof item> => Boolean(item))
+)
+
+const otherProjects = await Promise.all(
+  allProjects
+    .filter(
+      project =>
+        !featuredIds.includes(project.id as (typeof featuredIds)[number])
+    )
+    .map(async project => ({
+      project,
+      caseCount: (await getCases(project.id)).length
+    }))
+)
+
+const posts = allPosts.slice(0, 4)
+const projectNames = new Map(
+  allProjects.map(project => [project.id, project.data.name])
+)
 ---
 
-<Layout>
-  <section>
-    <div class="flex items-center gap-4">
+<Layout wide>
+  <section class="pt-2">
+    <div
+      data-hero
+      class="flex items-center gap-4">
       <span class="bg-surface border-border text-mark grid size-14 shrink-0 place-items-center rounded-2xl border">
         <Monogram class="size-10" />
       </span>
       <div>
-        <h1 class="font-display text-xl font-bold">{profile.name}</h1>
-        <p class="text-muted text-sm">{profile.title}</p>
+        <h1 class="font-display text-2xl font-bold">{profile.name}</h1>
+        <p class="text-muted mt-0.5 text-sm">
+          {profile.title} · <span class="font-mono text-xs">Java / Spring</span>
+        </p>
       </div>
     </div>
-    <p class="text-muted mt-6 leading-relaxed">
+
+    <p
+      data-hero
+      class="text-muted mt-6 max-w-2xl leading-relaxed">
       <Emphasis text={profile.summary} />
     </p>
-    <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+
+    <div
+      data-hero
+      class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
       <Button href="/resume/">이력서</Button>
       <a
         href={profile.github}
@@ -54,129 +114,279 @@ const posts = (await getPosts()).slice(0, 3)
     </div>
   </section>
 
-  {highlights.length > 0 && (
-    <section class="mt-16">
-      <SectionHeader label="highlights" />
-      <ul class="mt-3">
-        {highlights.map(highlight =>
-          highlight.case ? (
-            <li class="border-border row-hover relative flex flex-col gap-1 border-b py-3 text-sm sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-              <a
-                href={`/posts/${highlight.case.id}/`}
-                class="hover:text-accent press-fade after:absolute after:inset-0">
-                {highlight.short ?? highlight.text}
-              </a>
-              {highlight.link ? (
-                <a
-                  href={highlight.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="meta group hover:text-accent press-fade relative z-10">
-                  {highlight.source ?? '근거'}
-                  <span
-                    aria-hidden="true"
-                    class="nudge-ne ml-1">
-                    ↗
-                  </span>
-                </a>
-              ) : (
-                highlight.source && (
-                  <span class="meta relative z-10">{highlight.source}</span>
-                )
-              )}
-            </li>
-          ) : highlight.link ? (
-            <li class="border-border border-b">
-              <a
-                href={highlight.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                class="group row-hover press-fade flex flex-col gap-1 py-3 text-sm sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
-                <span class="group-hover:text-accent transition-colors">
-                  {highlight.short ?? highlight.text}
-                </span>
-                <span class="meta group-hover:text-accent transition-colors">
-                  {highlight.source ?? '근거'}
-                  <span
-                    aria-hidden="true"
-                    class="nudge-ne ml-1">
-                    ↗
-                  </span>
-                </span>
-              </a>
-            </li>
-          ) : (
-            <Row class="py-3 text-sm">
-              <span>{highlight.short ?? highlight.text}</span>
-              {highlight.source && (
-                <span
-                  slot="meta"
-                  class="meta">
-                  {highlight.source}
-                </span>
-              )}
-            </Row>
-          )
-        )}
-      </ul>
-    </section>
-  )}
-
-  {featured && (
+  {featuredWork.length > 0 && (
     <section class="mt-16">
       <SectionHeader
-        label="projects"
+        label="selected work"
         href="/projects/"
         more="프로젝트 전체 보기"
       />
-      <Card
-        href={`/projects/${featured.id}/`}
-        class="mt-3">
-        <div class="flex items-baseline justify-between gap-4">
-          <h3 class="group-hover:text-accent font-medium transition-colors">
-            {featured.data.name}
-          </h3>
-          <span class="meta">{formatPeriod(featured.data.period)}</span>
-        </div>
-        <p class="text-muted mt-1 text-sm leading-relaxed">
-          {featured.data.summary}
-        </p>
-        <p class="text-muted mt-3 font-mono text-xs">
-          {formatKind(featured.data)}
-          {featuredCases > 0 && ` · 사례 ${featuredCases}개`}
-        </p>
-        <StackChips
-          stack={featured.data.stack}
-          limit={4}
-          class="mt-3"
-        />
-      </Card>
-      <ul class="mt-2">
-        {projects.map(project => (
-          <Row
-            href={`/projects/${project.id}/`}
-            class="py-3">
-            <span class="min-w-0">
-              <span class="group-hover:text-accent block font-medium transition-colors">
-                {project.data.name}
-              </span>
-              <span class="text-muted mt-0.5 block text-sm sm:truncate">
-                {project.data.summary}
-              </span>
-            </span>
-            <span
-              slot="meta"
-              class="meta">
-              {formatPeriod(project.data.period)}
-            </span>
-          </Row>
+
+      <div class="mt-4 space-y-5">
+        {featuredWork.map(({ id, project, resumeItem, cases, work }) => (
+          <article
+            data-reveal
+            class="showcase-card bg-surface/65 border-border rounded-3xl border p-5 sm:p-7">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="font-display text-lg font-bold">
+                    <a
+                      href={`/projects/${id}/`}
+                      class="hover:text-accent press-fade">
+                      {project.data.name}
+                    </a>
+                  </h3>
+                  <span class="border-border bg-bg/80 text-muted rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
+                    {formatKind(project.data)}
+                    {cases.length > 0 && ` · 사례 ${cases.length}편`}
+                  </span>
+                </div>
+                <p class="text-muted mt-1 text-sm leading-relaxed">
+                  {project.data.summary}
+                </p>
+              </div>
+              <span class="meta pt-1">{formatPeriod(project.data.period)}</span>
+            </div>
+
+            {id === 'jittaejap' && (
+              <div class="bg-bg border-border mt-5 rounded-2xl border p-4 font-mono text-xs">
+                <div class="text-muted flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+                  <span>
+                    GoalUpdateRaceIntegrationTest.java · PostgreSQL 18
+                  </span>
+                  <a
+                    href="https://github.com/jittaejap/sottaejap-server/pull/42"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group hover:text-accent press-fade">
+                    server PR #42
+                    <span
+                      aria-hidden="true"
+                      class="nudge-ne ml-0.5">
+                      ↗
+                    </span>
+                  </a>
+                </div>
+                <div class="mt-3 grid gap-2.5 sm:grid-cols-2">
+                  <div class="bg-surface/75 border-border rounded-xl border p-3">
+                    <p class="flex items-center justify-between gap-2 text-[11px]">
+                      <span class="bg-fg text-bg rounded px-1.5 py-0.5 font-semibold">
+                        BEFORE
+                      </span>
+                      <span class="text-muted">전체 컬럼 UPDATE</span>
+                    </p>
+                    <p class="text-fg mt-2 leading-relaxed">
+                      Tx1 <span class="text-gold">+20,000</span> → Tx2{' '}
+                      <span class="text-muted">PUT name</span>
+                    </p>
+                    <p class="text-rose mt-1">
+                      expected: &lt;20000&gt; but was: &lt;0&gt;
+                    </p>
+                  </div>
+                  <div class="bg-surface/75 border-border rounded-xl border p-3">
+                    <p class="flex items-center justify-between gap-2 text-[11px]">
+                      <span class="border-gold/60 text-gold rounded border px-1.5 py-0.5 font-semibold">
+                        AFTER
+                      </span>
+                      <span class="text-muted">@DynamicUpdate</span>
+                    </p>
+                    <p class="text-fg mt-2 leading-relaxed">
+                      바뀐 컬럼만 UPDATE · 엔티티 4종 회귀 테스트
+                    </p>
+                    <p class="text-gold mt-1">PASS · currentAmount = 20000</p>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {id === 'na-wa' && (
+              <div class="bg-bg border-border mt-5 rounded-2xl border p-4 font-mono text-xs">
+                <div class="text-muted flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2.5">
+                  <span>Auth Storage Boundary · Spring MVC 5.3 (WAR)</span>
+                  <a
+                    href="https://github.com/T-ravelers/NA-WA/pull/41"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="group hover:text-accent press-fade">
+                    PR #41 · #220
+                    <span
+                      aria-hidden="true"
+                      class="nudge-ne ml-0.5">
+                      ↗
+                    </span>
+                  </a>
+                </div>
+                <div class="mt-3 grid gap-2 sm:grid-cols-3">
+                  <div class="bg-surface/75 border-border rounded-xl border p-3">
+                    <p class="text-rose text-[11px] font-semibold">Browser</p>
+                    <p class="text-fg mt-1">oauth_state 쿠키</p>
+                    <p class="text-muted mt-0.5 text-[11px]">
+                      SameSite=Lax 바인딩
+                    </p>
+                  </div>
+                  <div class="bg-surface/75 border-border rounded-xl border p-3">
+                    <p class="text-accent text-[11px] font-semibold">
+                      Redis TTL
+                    </p>
+                    <p class="text-fg mt-1">임시 state · refresh 해시</p>
+                    <p class="text-muted mt-0.5 text-[11px]">
+                      Lua 1회 소비·재사용 탐지
+                    </p>
+                  </div>
+                  <div class="bg-surface/75 border-border rounded-xl border p-3">
+                    <p class="text-gold text-[11px] font-semibold">MySQL</p>
+                    <p class="text-fg mt-1">회원 · 소셜 연결 원본</p>
+                    <p class="text-muted mt-0.5 text-[11px]">
+                      갱신 전 ACTIVE 검증
+                    </p>
+                  </div>
+                </div>
+                <p class="text-muted mt-3 text-[11px]">
+                  PR 124건 · 리뷰 코멘트 131건(팀 1위) · 백엔드 테스트 893건
+                </p>
+              </div>
+            )}
+
+            {resumeItem && (
+              <p class="mt-4 text-sm leading-relaxed">
+                <span class="text-label mr-2 font-mono text-xs">내 역할</span>
+                <span class="text-muted">{resumeItem.role}</span>
+              </p>
+            )}
+
+            <StackChips
+              stack={project.data.stack}
+              limit={5}
+              count
+              class="mt-4"
+            />
+
+            {work.length > 0 && (
+              <details class="drawer border-border mt-5 border-t pt-4">
+                <summary class="text-muted hover:text-fg flex cursor-pointer items-center justify-between text-xs font-medium select-none">
+                  <span class="flex items-center gap-2 font-mono">
+                    <svg
+                      class="drawer-chevron size-3.5"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true">
+                      <path d="m9 18 6-6-6-6"></path>
+                    </svg>
+                    내가 맡은 일과 근거 보기 ({work.length})
+                  </span>
+                  <span class="font-mono text-[11px] opacity-75">
+                    사례 · PR
+                  </span>
+                </summary>
+                <div
+                  data-drawer-panel
+                  class="overflow-hidden">
+                  <ul class="mt-4 list-disc space-y-2.5 pl-5 text-sm leading-relaxed">
+                    {work.map(line => (
+                      <li>
+                        <span>{line.text}</span>
+                        {line.refs.length > 0 && (
+                          <span class="text-muted ml-2 font-mono text-xs whitespace-nowrap">
+                            {line.refs.map((ref, idx) => (
+                              <>
+                                {idx > 0 && ' · '}
+                                {ref.url ? (
+                                  <a
+                                    href={ref.url}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="hover:text-accent underline-offset-4 press-fade hover:underline">
+                                    {ref.label}
+                                  </a>
+                                ) : (
+                                  ref.label
+                                )}
+                              </>
+                            ))}
+                          </span>
+                        )}
+                        {line.caseId && (
+                          <a
+                            href={`/posts/${line.caseId}/`}
+                            class="text-accent ml-2 font-mono text-xs whitespace-nowrap underline underline-offset-4 press-fade">
+                            사례 읽기
+                          </a>
+                        )}
+                      </li>
+                    ))}
+                  </ul>
+                  <div class="mt-4 flex flex-wrap items-center gap-4 text-xs">
+                    <a
+                      href={`/projects/${id}/`}
+                      class="group text-accent font-medium press-fade">
+                      {project.data.name} 상세 보기
+                      <span
+                        aria-hidden="true"
+                        class="nudge-e ml-1">
+                        →
+                      </span>
+                    </a>
+                    {cases[0] && (
+                      <a
+                        href={`/posts/${cases[0].id}/`}
+                        class="group text-muted hover:text-accent press-fade">
+                        첫 번째 사례부터 읽기
+                        <span
+                          aria-hidden="true"
+                          class="nudge-e ml-1">
+                          →
+                        </span>
+                      </a>
+                    )}
+                  </div>
+                </div>
+              </details>
+            )}
+          </article>
         ))}
-      </ul>
+      </div>
+
+      {otherProjects.length > 0 && (
+        <ul
+          data-reveal
+          class="border-border mt-6 border-t">
+          {otherProjects.map(({ project, caseCount }) => (
+            <Row
+              href={`/projects/${project.id}/`}
+              class="py-3.5">
+              <span class="min-w-0">
+                <span class="group-hover:text-accent inline-flex items-baseline gap-2 font-medium transition-colors">
+                  {project.data.name}
+                  <span class="text-muted font-mono text-xs font-normal">
+                    {formatKind(project.data)}
+                    {caseCount > 0 && ` · 사례 ${caseCount}편`}
+                  </span>
+                </span>
+                <span class="text-muted mt-0.5 block text-sm sm:truncate">
+                  {project.data.summary}
+                </span>
+              </span>
+              <span
+                slot="meta"
+                class="meta">
+                {formatPeriod(project.data.period)}
+              </span>
+            </Row>
+          ))}
+        </ul>
+      )}
     </section>
   )}
 
   {posts.length > 0 && (
-    <section class="mt-16">
+    <section
+      data-reveal
+      class="mt-16">
       <SectionHeader
         label="writing"
         href="/posts/"
@@ -186,10 +396,17 @@ const posts = (await getPosts()).slice(0, 3)
         {posts.map(post => (
           <Row
             href={`/posts/${post.id}/`}
-            layout="inline"
             class="py-3 text-sm">
-            <span class="group-hover:text-accent transition-colors">
-              {post.data.title}
+            <span class="min-w-0">
+              <span class="group-hover:text-accent block transition-colors">
+                {post.data.title}
+              </span>
+              {post.data.project && (
+                <span class="text-muted mt-0.5 block font-mono text-xs">
+                  {projectNames.get(post.data.project.id)} 사례{' '}
+                  {post.data.caseOrder}
+                </span>
+              )}
             </span>
             <time
               slot="meta"
@@ -203,3 +420,123 @@ const posts = (await getPosts()).slice(0, 3)
     </section>
   )}
 </Layout>
+
+<script>
+  import { animate, inView, stagger } from 'motion'
+
+  const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+  if (!prefersReduced) {
+    // 1. 첫 화면 히어로: 짧은 stagger로 부드럽게 진입 (transform·opacity만 사용)
+    const heroItems = [...document.querySelectorAll<HTMLElement>('[data-hero]')]
+    if (heroItems.length > 0) {
+      animate(
+        heroItems,
+        {
+          opacity: [0, 1],
+          transform: ['translateY(8px)', 'translateY(0px)']
+        },
+        {
+          duration: 0.42,
+          delay: stagger(0.055),
+          ease: [0.23, 1, 0.32, 1]
+        }
+      )
+    }
+
+    // 2. 쇼케이스 카드·섹션 스크롤 진입: 뷰포트 아래에 있는 요소만 스프링으로 등장
+    document.querySelectorAll<HTMLElement>('[data-reveal]').forEach(el => {
+      const rect = el.getBoundingClientRect()
+      if (rect.top < innerHeight * 0.92) {
+        animate(
+          el,
+          {
+            opacity: [0, 1],
+            transform: [
+              'translateY(12px) scale(0.985)',
+              'translateY(0px) scale(1)'
+            ]
+          },
+          { type: 'spring', duration: 0.55, bounce: 0.12 }
+        )
+        return
+      }
+      el.style.opacity = '0'
+      const stop = inView(
+        el,
+        () => {
+          stop()
+          animate(
+            el,
+            {
+              opacity: [0, 1],
+              transform: [
+                'translateY(14px) scale(0.985)',
+                'translateY(0px) scale(1)'
+              ]
+            },
+            { type: 'spring', duration: 0.55, bounce: 0.12 }
+          )
+        },
+        { amount: 0.12 }
+      )
+    })
+
+    // 3. 인라인 펼침(details): interruptible height + opacity 전환
+    document
+      .querySelectorAll<HTMLDetailsElement>('details.drawer')
+      .forEach(details => {
+        const summary = details.querySelector<HTMLElement>(':scope > summary')
+        const panel = details.querySelector<HTMLElement>('[data-drawer-panel]')
+        if (!summary || !panel) return
+
+        let activeAnim: ReturnType<typeof animate> | undefined
+        let isClosing = false
+
+        summary.addEventListener('click', event => {
+          event.preventDefault()
+          activeAnim?.stop()
+
+          if (!details.open || isClosing) {
+            isClosing = false
+            const startHeight = details.open ? panel.offsetHeight : 0
+            details.open = true
+            panel.style.height = 'auto'
+            const targetHeight = panel.offsetHeight
+            panel.style.height = `${startHeight}px`
+
+            activeAnim = animate(
+              panel,
+              {
+                height: [`${startHeight}px`, `${targetHeight}px`],
+                opacity: [startHeight === 0 ? 0 : 1, 1]
+              },
+              { duration: 0.28, ease: [0.23, 1, 0.32, 1] }
+            )
+            void activeAnim.finished.then(() => {
+              if (!isClosing) panel.style.height = ''
+            })
+          } else {
+            isClosing = true
+            const startHeight = panel.offsetHeight
+            activeAnim = animate(
+              panel,
+              {
+                height: [`${startHeight}px`, '0px'],
+                opacity: [1, 0]
+              },
+              { duration: 0.22, ease: [0.23, 1, 0.32, 1] }
+            )
+            void activeAnim.finished.then(() => {
+              if (isClosing) {
+                details.open = false
+                panel.style.height = ''
+                panel.style.opacity = ''
+                isClosing = false
+              }
+            })
+          }
+        })
+      })
+  }
+</script>

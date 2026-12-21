@@ -82,15 +82,16 @@
 
 /*
  * 라이트는 큐어 아르카나(하양·검정·분홍·금빛), 다크는 큐어 아르카나 섀도(검정·하양·보라·분홍·금빛)를 옮겼다.
- * 색마다 일을 하나씩 맡는다: 분홍·보라는 링크(accent), 금빛은 강조 밑줄과 별, 라벨은 섹션 이름(라이트 금빛, 다크 연보라 회색).
+ * 색마다 일을 하나씩 맡는다: 분홍·보라는 링크(accent), rose는 실패·경고 포인트(다크에서 섀도 분홍), 금빛은 강조 밑줄과 별, 라벨은 섹션 이름.
  */
 :root {
   --bg: #ffffff;
   --fg: #1e1a1c;
   --muted: #6b6266;
-  --border: #f3e3ea;
-  --surface: #fcf0f5;
+  --border: #ede2e8;
+  --surface: #faf6f8;
   --accent: #b0336d;
+  --rose: #b0336d;
   --label: #8a6207;
   --gold: #d4a017;
   --star: #b07d0a;
@@ -108,6 +109,7 @@
   --border: #28222f;
   --surface: #1a1522;
   --accent: #c2a6ff;
+  --rose: #f08bb6;
   --label: #b3a5cc;
   --gold: #f1cb67;
   --star: #f1cb67;
@@ -115,16 +117,17 @@
   color-scheme: dark;
 }
 
-/* 인쇄(PDF로 저장)는 다크 모드여도 흰 종이에 라이트 색으로 찍는다. */
+/* 인쇄(PDF로 저장)는 다크 모드여도 흰 종이에 라이트 색과 산세리프로 찍는다. */
 @media print {
   :root,
   :root[data-theme='dark'] {
     --bg: #ffffff;
     --fg: #1e1a1c;
     --muted: #6b6266;
-    --border: #f3e3ea;
-    --surface: #fcf0f5;
+    --border: #ede2e8;
+    --surface: #faf6f8;
     --accent: #b0336d;
+    --rose: #b0336d;
     --label: #8a6207;
     --gold: #d4a017;
     --star: #b07d0a;
@@ -132,9 +135,14 @@
     color-scheme: light;
   }
 
-  /* 화면 글자 단계는 종이에 크다. rem 기준을 줄여 이력서를 A4 2쪽 안에 넣는다. */
+  /* 화면 글자 단계는 종이에 크다. rem 기준을 줄이고 산세리프로 바꿔 이력서를 A4 2쪽 안에 넣는다. */
   :root {
-    font-size: 14px;
+    font-size: 13.5px;
+  }
+
+  html,
+  body {
+    font-family: var(--font-resume);
   }
 }
 
@@ -150,27 +158,31 @@
   --color-border: var(--border);
   --color-surface: var(--surface);
   --color-accent: var(--accent);
+  --color-rose: var(--rose);
   --color-label: var(--label);
   --color-gold: var(--gold);
   --color-star: var(--star);
   --color-mark: var(--mark);
 
-  /* 본문은 정돈된 산세리프, 제목·브랜드 포인트는 둥근미소(font-display)로 나눈다. */
-  --text-xs: 0.75rem;
+  /* 화면 기본은 둥근미소(같은 px에서 한글이 5%쯤 작고 획이 가늘어 단계를 한 칸 올림). 이력서·인쇄만 산세리프(--font-resume)를 쓴다. */
+  --text-xs: 0.8125rem;
   --text-xs--line-height: 1.5;
-  --text-sm: 0.875rem;
+  --text-sm: 0.9375rem;
   --text-sm--line-height: 1.6;
-  --text-base: 1rem;
-  --text-base--line-height: 1.7;
-  --text-lg: 1.25rem;
-  --text-lg--line-height: 1.45;
-  --text-xl: 1.5rem;
-  --text-xl--line-height: 1.35;
+  --text-base: 1.0625rem;
+  --text-base--line-height: 1.65;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.55;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.4;
 
   --font-display:
     'Hakgyoansim Dunggeunmiso', 'Apple SD Gothic Neo', 'Noto Sans KR',
     system-ui, sans-serif;
   --font-sans:
+    'Hakgyoansim Dunggeunmiso', 'Apple SD Gothic Neo', 'Noto Sans KR',
+    system-ui, sans-serif;
+  --font-resume:
     'Pretendard Variable', 'Pretendard', 'Apple SD Gothic Neo', 'Noto Sans KR',
     'Malgun Gothic', system-ui, sans-serif;
   --font-mono:
@@ -457,8 +469,9 @@
     }
   }
 
-  /* 접이식 목차(TOC) 화살표 */
-  .toc > summary {
+  /* 접이식 목차(TOC)·홈 인라인 펼침(drawer) 화살표 */
+  .toc > summary,
+  .drawer > summary {
     list-style: none;
 
     &::-webkit-details-marker {
@@ -466,17 +479,38 @@
     }
   }
 
-  .toc-chevron {
-    transition: transform 180ms var(--ease-out);
+  .toc-chevron,
+  .drawer-chevron {
+    transition: transform 200ms var(--ease-out);
   }
 
-  .toc[open] .toc-chevron {
+  .toc[open] .toc-chevron,
+  .drawer[open] .drawer-chevron {
     transform: rotate(90deg);
+  }
+
+  /* 홈 쇼케이스 카드: 마우스 환경에서만 미세하게 떠오르며 테두리를 밝힌다. */
+  .showcase-card {
+    transition:
+      transform 220ms var(--ease-out),
+      border-color 180ms ease,
+      background-color 180ms ease;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .showcase-card:hover {
+      transform: translateY(-2px);
+      border-color: color-mix(in srgb, var(--accent) 32%, var(--border));
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     .press:active,
     .press-soft:active {
+      transform: none;
+    }
+
+    .showcase-card:hover {
       transform: none;
     }
 
@@ -490,7 +524,8 @@
       --pop-scale: 1;
     }
 
-    .toc-chevron {
+    .toc-chevron,
+    .drawer-chevron {
       transition: none;
     }
   }
@@ -506,7 +541,7 @@
     }
 
     & h2 {
-      @apply font-display mt-12 scroll-mt-8 text-lg font-bold print:font-sans;
+      @apply font-display print:font-resume mt-12 scroll-mt-8 text-lg font-bold;
     }
 
     & h3 {
