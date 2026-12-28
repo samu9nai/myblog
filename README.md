@@ -17,7 +17,7 @@ TypeScript는 6에 둡니다. `astro check`가 TypeScript 7을 지원하지 않�
 
 ## 로컬 실행
 
-Node 24.24.0(`.node-version`)과 pnpm 12.31.0(`packageManager`)을 씁니다.
+pnpm 12.31.0(`packageManager`)과 Node 26.15.1(`devEngines.runtime`)을 씁니다. `pnpm install`을 실행하면 pnpm이 이 버전의 Node를 내려받아 스크립트에 사용합니다.
 
 ```bash
 pnpm install
