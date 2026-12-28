@@ -6,6 +6,7 @@ import PrintButton from '@/components/PrintButton.astro'
 import Card from '@/components/ui/Card.astro'
 import SectionHeader from '@/components/ui/SectionHeader.astro'
 import StackChips from '@/components/ui/StackChips.astro'
+import TitleBreadcrumb from '@/components/ui/TitleBreadcrumb.astro'
 import { site } from '@/site'
 import { ogImagePath } from '@/utils/og'
 import { getCases } from '@/utils/posts'
@@ -60,8 +61,12 @@ const projectJsonLd = {
   jsonLd={projectJsonLd}>
   <article>
     <header class="border-border border-b pb-6">
+      <TitleBreadcrumb
+        items={[{ label: '프로젝트', href: '/projects/' }]}
+        class="mb-2.5"
+      />
       <div class="flex items-baseline justify-between gap-4">
-        <h1 class="font-display text-xl font-bold print:font-resume">
+        <h1 class="font-display print:font-resume text-2xl leading-snug font-bold tracking-[-0.02em] sm:text-[1.75rem] print:text-xl">
           {data.name}
         </h1>
         <PrintButton class="shrink-0 font-mono text-sm" />

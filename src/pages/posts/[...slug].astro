@@ -2,6 +2,7 @@
 import { getEntry, render } from 'astro:content'
 import Layout from '@/layouts/Layout.astro'
 import PrintButton from '@/components/PrintButton.astro'
+import TitleBreadcrumb from '@/components/ui/TitleBreadcrumb.astro'
 import { site } from '@/site'
 import { ogImagePath } from '@/utils/og'
 import { formatDate, getCases, getPosts } from '@/utils/posts'
@@ -56,15 +57,24 @@ const postJsonLd = {
   jsonLd={postJsonLd}>
   <article>
     <header class="border-border border-b pb-6">
-      {project && (
-        <a
-          href={`/projects/${project.id}/`}
-          class="text-muted hover:text-accent mb-3 inline-block text-sm press-fade">
-          ← {project.data.name} 사례 {post.data.caseOrder}
-        </a>
-      )}
-      <h1 class="font-display text-xl font-bold print:font-resume">{title}</h1>
-      <p class="text-muted mt-3 flex items-baseline justify-between gap-4 font-mono text-sm">
+      <TitleBreadcrumb
+        items={
+          project
+            ? [
+                { label: '글', href: '/posts/' },
+                {
+                  label: `${project.data.name} 사례 ${post.data.caseOrder}`,
+                  href: `/projects/${project.id}/`
+                }
+              ]
+            : [{ label: '글', href: '/posts/' }]
+        }
+        class="mb-2.5"
+      />
+      <h1 class="font-display print:font-resume text-2xl leading-snug font-bold tracking-[-0.02em] sm:text-[1.75rem] print:text-xl">
+        {title}
+      </h1>
+      <p class="text-muted mt-3 flex items-baseline justify-between gap-4 font-mono text-sm tabular-nums">
         <span>
           <time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
           {updatedDate && (
