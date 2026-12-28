@@ -4,20 +4,20 @@ samu9nai의 포트폴리오, 이력서, 블로그를 한곳에 모은 정적 사
 
 ## 기술 구성
 
-| 영역        | 도구                                                |
-| ----------- | --------------------------------------------------- |
-| 프레임워크  | Astro 7 (정적 출력), TypeScript 6                   |
-| 스타일      | Tailwind CSS 4                                      |
-| 린트·서식   | oxlint + oxlint-tsgolint (type-aware), Prettier 3.9 |
-| 커밋 훅     | husky + lint-staged                                 |
-| 배포        | Cloudflare Workers 정적 자산 (Workers Builds)       |
-| 의존성 갱신 | Renovate (월 1회, 공개 후 3일 지난 버전만)          |
+| 영역        | 도구                                                 |
+| ----------- | ---------------------------------------------------- |
+| 프레임워크  | Astro 7 (정적 출력), TypeScript 6                    |
+| 스타일      | Tailwind CSS 4                                       |
+| 린트·서식   | oxlint + oxlint-tsgolint (type-aware), Prettier 3.10 |
+| 커밋 훅     | husky + lint-staged                                  |
+| 배포        | Cloudflare Workers 정적 자산 (Workers Builds)        |
+| 의존성 갱신 | Renovate (월 1회, 공개 후 3일 지난 버전만)           |
 
 TypeScript는 6에 둡니다. `astro check`가 TypeScript 7을 지원하지 않기 때문입니다. TypeScript 7.1과 `@astrojs/ts-content-mapper`가 정식으로 나오면 올립니다.
 
 ## 로컬 실행
 
-Node 24.22.2(`.node-version`)과 pnpm 12.17.0(`packageManager`)을 씁니다.
+Node 24.24.0(`.node-version`)과 pnpm 12.31.0(`packageManager`)을 씁니다.
 
 ```bash
 pnpm install
