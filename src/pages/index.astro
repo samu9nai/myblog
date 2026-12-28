@@ -1,7 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import CopyEmail from '@/components/CopyEmail.astro'
-import Emphasis from '@/components/Emphasis.astro'
 import LostUpdateSim from '@/components/LostUpdateSim.astro'
 import Monogram from '@/components/Monogram.astro'
 import Button from '@/components/ui/Button.astro'
@@ -30,6 +29,13 @@ const resumeProjectMap = new Map(
 
 // 홈 대표 작업 2개(소때잡 · NA-WA). 백엔드 핵심 사례가 먼저 보이도록 배치한다.
 const featuredIds = ['jittaejap', 'na-wa'] as const
+// 카드 제목을 프로젝트 이름 대신 사례 한 문장으로 거는 작업
+const headlines: Partial<Record<string, { text: string; caseId: string }>> = {
+  jittaejap: {
+    text: '이름만 바꿨는데 적립액 2만 원이 사라졌다',
+    caseId: 'jittaejap-lost-update'
+  }
+}
 const featuredWork = await Promise.all(
   featuredIds.map(async id => {
     const project = projectMap.get(id)
@@ -118,8 +124,13 @@ const homeJsonLd = [
 
     <p
       data-hero
-      class="text-muted mt-6 max-w-2xl leading-relaxed">
-      <Emphasis text={profile.summary} />
+      class="text-muted mt-6 max-w-2xl text-lg leading-relaxed">
+      <strong class="text-fg font-bold">
+        로그인 요청이 어디에서 끊겼는지, 동시에 들어온 두 요청이 어떤 값을
+        남겼는지 추적하는 걸 좋아합니다.
+      </strong>{' '}
+      팀 프로젝트 <span class="whitespace-nowrap">NA-WA</span>에서 소셜
+      로그인을, 소때잡에서 회고 규칙 엔진을 구현했습니다.
     </p>
 
     <div
@@ -161,18 +172,35 @@ const homeJsonLd = [
             <div class="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="font-display text-lg font-bold">
+                  {headlines[id] ? (
                     <a
                       href={`/projects/${id}/`}
-                      class="hover:text-accent press-fade">
+                      class="hover:text-accent font-medium press-fade">
                       {project.data.name}
                     </a>
-                  </h3>
+                  ) : (
+                    <h3 class="font-display text-lg font-bold">
+                      <a
+                        href={`/projects/${id}/`}
+                        class="hover:text-accent press-fade">
+                        {project.data.name}
+                      </a>
+                    </h3>
+                  )}
                   <span class="border-border bg-bg/80 text-muted rounded-full border px-2.5 py-0.5 font-mono text-[11px]">
                     {formatKind(project.data)}
                     {cases.length > 0 && ` · 사례 ${cases.length}편`}
                   </span>
                 </div>
+                {headlines[id] && (
+                  <h3 class="font-display mt-2 text-xl font-bold">
+                    <a
+                      href={`/posts/${headlines[id].caseId}/`}
+                      class="hover:text-accent press-fade">
+                      {headlines[id].text}
+                    </a>
+                  </h3>
+                )}
                 <p class="text-muted mt-1 text-sm leading-relaxed">
                   {project.data.summary}
                 </p>
