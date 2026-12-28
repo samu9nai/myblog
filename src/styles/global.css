@@ -144,6 +144,12 @@
   body {
     font-family: var(--font-resume);
   }
+
+  /* 이력서는 화면용 본문 폭을 풀어 종이 폭을 다 쓴다. 폭을 묶으면 A4 2쪽을 넘긴다. */
+  body > div:has(> main > .font-resume) {
+    max-width: none;
+    padding-inline: 0;
+  }
 }
 
 @page {
