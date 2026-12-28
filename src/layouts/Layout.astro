@@ -12,8 +12,6 @@ interface Props {
   description?: string
   ogImage?: string
   ogType?: 'website' | 'article'
-  // 홈처럼 넓은 쇼케이스 카드를 두는 페이지에서만 본문 폭을 넓힌다.
-  wide?: boolean
   // 검색엔진 구조화 데이터(JSON-LD). 객체 하나 또는 배열을 받는다.
   jsonLd?: Record<string, unknown> | Record<string, unknown>[]
 }
@@ -23,7 +21,6 @@ const {
   description = site.description,
   ogImage = ogImagePath('/og.png', defaultOgImage),
   ogType = 'website',
-  wide = false,
   jsonLd
 } = Astro.props
 const pageTitle = title ? `${title} · ${site.name}` : site.name
@@ -206,11 +203,7 @@ const ldList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : []
       class="bg-fg text-bg sr-only rounded px-3 py-2 focus:not-sr-only focus:fixed focus:top-4 focus:left-4">
       본문으로 건너뛰기
     </a>
-    <div
-      class:list={[
-        'mx-auto flex w-full flex-1 flex-col px-4',
-        wide ? 'max-w-3xl' : 'max-w-2xl'
-      ]}>
+    <div class="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4">
       <Header />
       <main
         id="main"

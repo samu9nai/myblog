@@ -540,6 +540,9 @@
 /* 글 본문(Markdown) 스타일. 코드 블록은 Expressive Code가 그린다. */
 @layer components {
   .prose {
+    /* 화면보다 긴 클래스 이름이나 나열은 중간에서라도 줄을 바꿔 모바일에서 넘치지 않게 한다. */
+    overflow-wrap: break-word;
+
     @apply leading-relaxed;
 
     & > * + * {
