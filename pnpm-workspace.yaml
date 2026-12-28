@@ -17,3 +17,6 @@ overrides:
   ws@>=8.0.0 <8.23.0: ^8.23.0
   # astro>svgo 4.1이 css-what ^7.0.0을 요구한다. GHSA-4x64-245j-54h4·2xp8-p559-r942·9j36-46c5-8qff 해소.
   css-what@<8.1.0: ^8.1.0
+  # astro>svgo 4.1이 css-select ^6.0.0을 요구해 domutils 3에 묶인다. css-select 7은 domutils 4를 쓴다.
+  # GHSA-42h4-gpjh-8xhf·67qx-9g9r-35qr·f3vc-4w2g-4762·5pwf-qwq7-cwxj·pvqx-4ghw-x6gp·qx47-vpjg-465w 해소.
+  css-select@<7.0.0: ^7.0.0
