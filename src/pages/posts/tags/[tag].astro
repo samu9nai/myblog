@@ -1,6 +1,7 @@
 ---
 import Layout from '@/layouts/Layout.astro'
 import PostList from '@/components/PostList.astro'
+import TitleBreadcrumb from '@/components/ui/TitleBreadcrumb.astro'
 import { getPosts } from '@/utils/posts'
 
 export async function getStaticPaths() {
@@ -19,12 +20,14 @@ const { posts } = Astro.props
 <Layout
   title={`#${tag}`}
   description={`${tag} 태그가 붙은 글`}>
-  <a
-    href="/posts/"
-    class="text-muted hover:text-accent mb-3 inline-block text-sm press-fade">
-    ← 글 전체 보기
-  </a>
-  <h1 class="font-mono text-xl font-bold">#{tag}</h1>
+  <TitleBreadcrumb
+    items={[{ label: '글', href: '/posts/' }, { label: '태그' }]}
+    class="mb-2.5"
+  />
+  <h1 class="font-mono text-2xl font-bold tracking-[-0.02em]">#{tag}</h1>
   <p class="text-muted mt-1 text-sm">글 {posts.length}개</p>
-  <PostList posts={posts} />
+  <PostList
+    posts={posts}
+    groupByYear
+  />
 </Layout>

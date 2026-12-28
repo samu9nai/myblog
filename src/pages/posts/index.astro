@@ -82,7 +82,10 @@ const tags = [...tagCounts.entries()].sort(
         </ul>
       )}
 
-      <PostList posts={posts} />
+      <PostList
+        posts={posts}
+        groupByYear
+      />
     </>
   )}
 </Layout>
@@ -92,7 +95,10 @@ const tags = [...tagCounts.entries()].sort(
     ...document.querySelectorAll<HTMLButtonElement>('[data-filter]')
   ]
   const items = [
-    ...document.querySelectorAll<HTMLLIElement>('#post-list > li[data-project]')
+    ...document.querySelectorAll<HTMLLIElement>('#post-list li[data-project]')
+  ]
+  const yearGroups = [
+    ...document.querySelectorAll<HTMLElement>('#post-list [data-year-group]')
   ]
 
   const applyFilter = (target: string, syncUrl: boolean) => {
@@ -106,6 +112,14 @@ const tags = [...tagCounts.entries()].sort(
     })
     items.forEach(item => {
       item.hidden = active !== 'all' && item.dataset.project !== active
+    })
+    yearGroups.forEach(group => {
+      const visibleCount = group.querySelectorAll(
+        'li[data-project]:not([hidden])'
+      ).length
+      group.hidden = visibleCount === 0
+      const counter = group.querySelector<HTMLElement>('[data-year-count]')
+      if (counter) counter.textContent = String(visibleCount)
     })
     if (syncUrl) {
       const url = new URL(location.href)

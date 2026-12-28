@@ -144,6 +144,12 @@
   body {
     font-family: var(--font-resume);
   }
+
+  /* 이력서는 화면용 본문 폭을 풀어 종이 폭을 다 쓴다. 폭을 묶으면 A4 2쪽을 넘긴다. */
+  body > div:has(> main > .font-resume) {
+    max-width: none;
+    padding-inline: 0;
+  }
 }
 
 @page {
@@ -275,7 +281,7 @@
 
   /* 행 오른쪽의 날짜·기간·출처 */
   .meta {
-    @apply text-muted shrink-0 font-mono text-xs;
+    @apply text-muted shrink-0 font-mono text-xs tabular-nums;
   }
 
   /* 행 hover: 행 뒤에 면을 깐다. 레이아웃을 바꾸지 않게 가상 요소를 좌우로 12px 넓혀 그린다. */
@@ -541,21 +547,47 @@
     }
 
     & h2 {
-      @apply font-display print:font-resume mt-12 scroll-mt-8 text-lg font-bold;
+      @apply font-display print:font-resume mt-12 scroll-mt-8 text-lg font-bold tracking-[-0.015em];
     }
 
     & h3 {
       @apply mt-8 scroll-mt-8 text-base font-bold;
     }
 
-    /* .press-fade와 같은 누름 피드백 */
+    /* 본문 링크: 밑줄 톤을 낮춰 긴 글의 읽기 리듬을 해치지 않고, hover에서 선명하게 강조한다. */
     & a {
-      @apply text-accent underline underline-offset-4;
-      transition: opacity 150ms ease;
+      @apply text-accent decoration-accent/45 hover:decoration-accent underline underline-offset-4;
+      transition:
+        opacity 150ms ease,
+        text-decoration-color 150ms ease;
 
       &:active {
         opacity: 0.6;
       }
+    }
+
+    /* 본문 외부 링크에 은은한 외부 이동 아이콘을 자동으로 붙인다(이미지 링크·인쇄 제외). */
+    & a[href^='http://']:not(:has(img))::after,
+    & a[href^='https://']:not(:has(img))::after,
+    & a[target='_blank']:not(:has(img))::after {
+      content: '';
+      display: inline-block;
+      width: 0.8em;
+      height: 0.8em;
+      margin-inline-start: 0.2em;
+      vertical-align: -0.05em;
+      background-color: var(--muted);
+      transition: background-color 150ms ease;
+      -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6h-6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3Cpath d='M11 13l9-9'/%3E%3Cpath d='M15 4h5v5'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+      mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6h-6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6'/%3E%3Cpath d='M11 13l9-9'/%3E%3Cpath d='M15 4h5v5'/%3E%3C/svg%3E")
+        center / contain no-repeat;
+    }
+
+    & a[href^='http://']:not(:has(img)):hover::after,
+    & a[href^='https://']:not(:has(img)):hover::after,
+    & a[target='_blank']:not(:has(img)):hover::after {
+      background-color: var(--accent);
     }
 
     & a.heading-anchor {
@@ -620,6 +652,24 @@
       @apply border-border my-10;
     }
 
+    & img {
+      @apply rounded-xl;
+      cursor: zoom-in;
+    }
+
+    /* 접이식 인라인 각주: 글 흐름을 끊지 않고 제자리에서 부연 설명을 펼친다. */
+    & .inline-footnote {
+      @apply inline;
+    }
+
+    & .inline-footnote-toggle {
+      @apply text-accent hover:text-fg ml-0.5 cursor-pointer align-super font-mono text-[0.72em] leading-none transition-colors;
+    }
+
+    & .inline-footnote-content {
+      @apply bg-surface border-border text-muted mx-1 rounded-md border px-2 py-0.5 text-[0.88em] leading-relaxed;
+    }
+
     /* 빌드 타임에 그린 정적 SVG 다이어그램. 사이트 CSS 토큰(--bg, --fg, --surface 등)을 그대로 상속한다. */
     & .mermaid-diagram {
       @apply flex justify-center-safe overflow-x-auto;
@@ -640,8 +690,142 @@
   }
 }
 
+/* LQIP 블러업 이미지 래퍼 및 플레이스홀더 전환 */
+@layer components {
+  .img-frame {
+    display: inline-block;
+    max-width: 100%;
+    overflow: hidden;
+    line-height: 0;
+    vertical-align: bottom;
+  }
+
+  .img-frame > img {
+    display: block;
+  }
+
+  img[data-placeholder] {
+    background-position: 50%;
+    background-repeat: no-repeat;
+    background-size: cover;
+    transition:
+      filter 400ms var(--ease-out),
+      transform 400ms var(--ease-out);
+
+    &.is-loading {
+      filter: blur(12px);
+      transform: scale(1.15);
+    }
+  }
+
+  [data-zoomable] {
+    cursor: zoom-in;
+  }
+
+  /* 지연 로드 이미지 라이트박스 (<dialog>) */
+  .image-zoom-dialog {
+    margin: auto;
+    max-width: 96vw;
+    max-height: 94dvh;
+    overflow: visible;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    color: var(--fg);
+
+    &::backdrop {
+      background-color: rgb(0 0 0 / 0.8);
+      backdrop-filter: blur(4px);
+    }
+  }
+
+  .image-zoom-figure {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+  }
+
+  .image-zoom-img {
+    max-width: 92vw;
+    max-height: 82dvh;
+    width: auto;
+    height: auto;
+    border-radius: var(--radius-xl);
+    object-fit: contain;
+    cursor: zoom-out;
+  }
+
+  .image-zoom-caption {
+    max-width: 42rem;
+    text-align: center;
+    font-size: var(--text-sm);
+    color: #efeaf4;
+  }
+
+  .image-zoom-close {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 1px solid rgb(255 255 255 / 0.2);
+    border-radius: 9999px;
+    background-color: rgb(12 10 16 / 0.72);
+    color: #efeaf4;
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+
+    &:hover {
+      background-color: rgb(12 10 16 / 0.92);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    img[data-placeholder] {
+      transition: none;
+
+      &.is-loading {
+        transform: none;
+      }
+    }
+  }
+}
+
 /* 인쇄할 때는 가로 스크롤 대신 종이 폭에 맞춰 줄이고, 그림을 쪽 사이에서 자르지 않는다. */
 @media print {
+  .prose a::after {
+    display: none;
+  }
+
+  .prose img {
+    cursor: default;
+  }
+
+  .prose .inline-footnote-toggle {
+    display: none;
+  }
+
+  .prose .inline-footnote-content {
+    display: inline !important;
+    border: 0;
+    background: transparent;
+    padding: 0;
+    margin: 0;
+
+    &::before {
+      content: ' (';
+    }
+
+    &::after {
+      content: ')';
+    }
+  }
+
   .prose table {
     overflow: visible;
     mask-image: none;
@@ -735,18 +919,19 @@
 
 /*
  * 테마 전환: 버튼 위치에서 원이 퍼지며 새 테마가 덮는다(ThemeToggle.astro가 clip-path를 움직인다).
+ * MPA 페이지 전환과 겹치지 않게 data-theme-transition이 붙은 동안에만 이 규칙을 적용한다.
  * 움직임 줄이기 설정이면 원 대신 브라우저 기본 페이드를 150ms로 짧게 쓴다.
  */
 @media (prefers-reduced-motion: no-preference) {
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
+  :root[data-theme-transition]::view-transition-old(root),
+  :root[data-theme-transition]::view-transition-new(root) {
     animation: none;
     mix-blend-mode: normal;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(root) {
+  :root[data-theme-transition]::view-transition-group(root) {
     animation-duration: 150ms;
   }
 }

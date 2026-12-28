@@ -3,13 +3,14 @@ import { satteri } from '@astrojs/markdown-satteri'
 import sitemap from '@astrojs/sitemap'
 import tailwindcss from '@tailwindcss/vite'
 import astroExpressiveCode from 'astro-expressive-code'
+import { inlineFootnotes } from './src/utils/inline-footnote'
 import { mermaidBlocks } from './src/utils/mermaid'
 
 export default defineConfig({
   site: 'https://blog.samu9nai.workers.dev',
   trailingSlash: 'always',
   markdown: {
-    processor: satteri({ mdastPlugins: [mermaidBlocks] })
+    processor: satteri({ mdastPlugins: [mermaidBlocks, inlineFootnotes] })
   },
   integrations: [
     // 사이트 테마(data-theme)에 맞춰 다크(mocha)와 라이트(latte) 코드 블록을 전환한다.

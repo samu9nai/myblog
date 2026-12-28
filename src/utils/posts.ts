@@ -34,3 +34,24 @@ const dateFormat = new Intl.DateTimeFormat('en-CA', {
 /** 2026-08-24 → '2026.08.24' (Asia/Seoul) */
 export const formatDate = (date: Date) =>
   dateFormat.format(date).replaceAll('-', '.')
+
+/** 2026-08-24 → '2026' (Asia/Seoul) */
+export const formatYear = (date: Date) => dateFormat.format(date).slice(0, 4)
+
+/** 2026-08-24 → '08.24' (Asia/Seoul) */
+export const formatMonthDay = (date: Date) =>
+  dateFormat.format(date).slice(5).replace('-', '.')
+
+/** 정렬된 글 목록을 발행 연도(Asia/Seoul) 기준으로 묶는다. */
+export function groupPostsByYear<T extends { data: { pubDate: Date } }>(
+  posts: T[]
+): Array<{ year: string; posts: T[] }> {
+  const groups = new Map<string, T[]>()
+  for (const post of posts) {
+    const year = formatYear(post.data.pubDate)
+    const bucket = groups.get(year)
+    if (bucket) bucket.push(post)
+    else groups.set(year, [post])
+  }
+  return [...groups.entries()].map(([year, items]) => ({ year, posts: items }))
+}

@@ -59,6 +59,8 @@ import Button from '@/components/ui/Button.astro'
     label()
   }
 
+  let latest: ViewTransition | undefined
+
   // 버튼 가운데에서 원이 퍼지며 새 테마가 화면을 덮는다. View Transitions를 못 쓰면 바로 바꾼다.
   button?.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
@@ -66,7 +68,13 @@ import Button from '@/components/ui/Button.astro'
       apply(next)
       return
     }
+    root.dataset.themeTransition = ''
     const transition = document.startViewTransition(() => apply(next))
+    latest = transition
+    // 연달아 누르면 앞 전환이 먼저 끝난다. 마지막 전환이 끝날 때만 표시를 지운다.
+    void transition.finished.finally(() => {
+      if (latest === transition) delete root.dataset.themeTransition
+    })
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     const { left, top, width, height } = button.getBoundingClientRect()

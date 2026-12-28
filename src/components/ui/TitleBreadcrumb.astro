@@ -1,0 +1,43 @@
+---
+interface Crumb {
+  label: string
+  href?: string
+}
+
+interface Props {
+  items: Crumb[]
+  class?: string
+}
+
+const { items, class: className } = Astro.props
+---
+
+{items.length > 0 && (
+  <nav
+    aria-label="경로"
+    class:list={[
+      'text-muted flex flex-wrap items-center gap-1.5 text-sm print:hidden',
+      className
+    ]}>
+    {items.map((item, index) => (
+      <>
+        {index > 0 && (
+          <span
+            aria-hidden="true"
+            class="opacity-60">
+            ›
+          </span>
+        )}
+        {item.href ? (
+          <a
+            href={item.href}
+            class="hover:text-accent press-fade">
+            {item.label}
+          </a>
+        ) : (
+          <span>{item.label}</span>
+        )}
+      </>
+    ))}
+  </nav>
+)}
