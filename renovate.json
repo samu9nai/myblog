@@ -7,7 +7,9 @@
   ],
   "minimumReleaseAge": "3 days",
   "osvVulnerabilityAlerts": true,
-  "dependencyDashboardOSVVulnerabilitySummary": "unresolved",
+  "dependencyDashboard": {
+    "osvVulnerabilitySummary": "unresolved"
+  },
   "packageRules": [
     {
       "description": "minor·patch 업데이트는 한 PR로 묶는다",
