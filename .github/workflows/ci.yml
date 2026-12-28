@@ -21,17 +21,12 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - name: pnpm 설정
-        uses: pnpm/action-setup@v6
+      # Node 버전은 package.json의 devEngines.runtime에서 읽는다.
+      - name: pnpm과 Node.js 설정
+        uses: pnpm/setup@v3
         with:
-          run_install: false
-
-      - name: Node.js 설정
-        uses: actions/setup-node@v7
-        with:
-          node-version-file: .node-version
-          cache: pnpm
-          cache-dependency-path: pnpm-lock.yaml
+          cache: true
+          install: false
 
       - name: 의존성 설치
         run: pnpm install --frozen-lockfile
