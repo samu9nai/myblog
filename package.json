@@ -24,7 +24,7 @@
     "@astrojs/markdown-satteri": "0.4.6",
     "@astrojs/rss": "^4.0.19",
     "@astrojs/sitemap": "^3.7.4",
-    "@fontsource/maple-mono": "^5.3.0",
+    "@fontsource/maple-mono": "^6.0.0",
     "@tailwindcss/vite": "^4.3.3",
     "astro": "^7.4.1",
     "astro-expressive-code": "^0.44.3",
