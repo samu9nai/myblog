@@ -18,7 +18,7 @@ interface Mark {
 }
 
 const openTag = (index: number) =>
-  `<span class="inline-footnote"><button type="button" class="inline-footnote-toggle" aria-expanded="false" aria-label="각주 ${index} 펼치기">[${index}]</button><span class="inline-footnote-content" hidden>`
+  `<span class="inline-footnote"><button type="button" class="inline-footnote-toggle" aria-expanded="false" aria-label="각주 ${index}">[${index}]</button><span class="inline-footnote-content" hidden>`
 const CLOSE_TAG = '</span></span>'
 
 /**

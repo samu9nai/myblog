@@ -20,7 +20,7 @@ const notes = (html: string) =>
 await test('inlineFootnotes: ^[내용]을 번호가 붙은 접이식 각주로 바꾼다', async () => {
   const html = await render('본문^[첫 번째 설명] 이어서^[A & B]')
   assert.deepEqual(notes(html), ['첫 번째 설명', 'A &amp; B'])
-  assert.ok(html.includes('aria-expanded="false" aria-label="각주 1 펼치기"'))
+  assert.ok(html.includes('aria-expanded="false" aria-label="각주 1"'))
   assert.ok(html.includes('>[2]</button>'))
 })
 
