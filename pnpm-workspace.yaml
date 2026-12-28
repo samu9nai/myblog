@@ -1,3 +1,7 @@
+# devEngines.runtime의 Node를 pnpm이 내려받는다. Workers Builds의 `npx wrangler`는 onFail이
+# download면 Node 버전이 다를 때 멈추므로 package.json에는 warn으로 적는다.
+runtimeOnFail: download
+
 allowBuilds:
   # Vite가 쓰는 esbuild 바이너리를 설치 시점에 검증한다.
   esbuild: true
