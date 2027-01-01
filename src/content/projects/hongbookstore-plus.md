@@ -18,13 +18,15 @@ stack:
   - pnpm
   - GitHub Actions
   - Renovate
-  - Spring Boot 4.1.1
+  - Spring Boot 4.2.1
   - React 19
   - Java 21
   - Spring Security
   - Spring Data JPA
   - MySQL
   - Redis
+  - Flyway
+  - Testcontainers
   - Vite 8
   - TypeScript 7
   - oxlint
