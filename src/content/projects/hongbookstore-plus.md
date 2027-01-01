@@ -12,19 +12,21 @@ role:
   - 미사용 패키지 제거, Renovate 직접 의존성 경고 49건과 pnpm audit 전이 의존성 경고 26건 해소
   - 메이저 업데이트 (Spring Boot 4.1, Vite 8, i18next 26)와 화면 캡처·빌드 비교 검증
   - 프론트엔드 앱 소스 JavaScript 60개 파일을 10개 PR로 나눈 TypeScript strict 전환
-  - 구해요 글·댓글 작성자 검사(SEC-02)와 채팅 REST 참가자 검사(SEC-04) 반영, AI 코딩 에이전트 작업 규칙·검증 기준 설계
+  - 회원·구해요·채팅·알림 API의 인증과 권한 검사 보강(SEC-01~04), 로그인 토큰의 HttpOnly 쿠키 전환(SEC-06), AI 코딩 에이전트 작업 규칙·검증 기준 설계
 stack:
   - Gradle (Kotlin DSL)
   - pnpm
   - GitHub Actions
   - Renovate
-  - Spring Boot 4.1.1
+  - Spring Boot 4.2.1
   - React 19
   - Java 21
   - Spring Security
   - Spring Data JPA
   - MySQL
   - Redis
+  - Flyway
+  - Testcontainers
   - Vite 8
   - TypeScript 7
   - oxlint
@@ -41,4 +43,4 @@ order: 4
 
 이어서 Vite 8·i18next 26·Spring Boot 4.1 같은 메이저 업데이트와 프론트엔드 앱 소스의 TypeScript strict 전환을 마쳤습니다. 단계마다 비압축 빌드 결과나 화면 캡처를 전후로 비교해 기존 동작이 바뀌지 않았는지 확인했습니다. 코드 작성과 리뷰의 상당 부분은 AI 코딩 에이전트를 활용했고, 저는 에이전트가 따를 작업 규칙과 검증 기준을 정하고 결정과 병합을 맡았습니다.
 
-보안 결함 중에서는 구해요 글·댓글의 작성자를 로그인 주체로 확인하도록 고쳤고([PR #82](https://github.com/samu9nai/hongbookstore/pull/82)), 채팅 REST API에서 방 참가자만 방과 메시지 이력을 조회할 수 있게 막았습니다([PR #84](https://github.com/samu9nai/hongbookstore/pull/84)). 회원 API(SEC-01), SSE 구독 서명 검증(SEC-03), 채팅 STOMP 인증·권한 검사(SEC-04)는 아직 남아 있어 순차적으로 진행할 예정입니다.
+보안 결함 중에서는 구해요 글·댓글의 작성자를 로그인 주체로 확인하도록 고쳤고([PR #82](https://github.com/samu9nai/hongbookstore/pull/82)), 채팅은 REST API([PR #84](https://github.com/samu9nai/hongbookstore/pull/84))와 STOMP([PR #102](https://github.com/samu9nai/hongbookstore/pull/102)) 모두 방 참가자만 쓸 수 있게 막았습니다. 회원 API의 이메일 노출을 막고([PR #90](https://github.com/samu9nai/hongbookstore/pull/90)) 알림 구독에도 인증을 붙였으며([PR #100](https://github.com/samu9nai/hongbookstore/pull/100)), 로그인 토큰은 `localStorage`에서 HttpOnly 쿠키로 옮겼습니다([PR #134](https://github.com/samu9nai/hongbookstore/pull/134)). 남은 결함은 백로그의 우선순위에 따라 계속 고치고 있습니다.
