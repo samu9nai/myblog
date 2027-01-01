@@ -40,7 +40,7 @@ caseOrder: 4
 
 - 남은 취약점이 없다는 결과는 해당 PR 시점의 스냅샷입니다. 이후 새로 공개되는 CVE는 Renovate 보안 PR과 3일 대기 정책으로 계속 추적하고 있습니다.
 - 화면 캡처 비교는 가짜 API 응답 기준이라 실제 백엔드를 붙인 흐름까지는 확인하지 못했습니다.
-- 애플리케이션 코드 쪽 권한·인증 백로그는 별도 트랙으로 나눠 순차적으로 다루고 있으며, 10월 29일에 구해요 작성자 검사(SEC-02, [PR #82](https://github.com/samu9nai/hongbookstore/pull/82))와 채팅 REST API 참가자 검사(SEC-04, [PR #84](https://github.com/samu9nai/hongbookstore/pull/84))를 먼저 반영했습니다. 12월 22일에는 회원 API의 이메일 노출(SEC-01, [PR #90](https://github.com/samu9nai/hongbookstore/pull/90)), 알림 구독 인증(SEC-03, [PR #100](https://github.com/samu9nai/hongbookstore/pull/100)), 채팅 STOMP의 인증과 참가자 검사(SEC-04, [PR #102](https://github.com/samu9nai/hongbookstore/pull/102))까지 고쳐 P0 보안 결함 4건을 모두 해소했습니다.
+- 애플리케이션 코드 쪽 권한·인증 백로그는 별도 트랙으로 나눠 순차적으로 다루고 있으며, 10월 29일에 구해요 작성자 검사(SEC-02, [PR #82](https://github.com/samu9nai/hongbookstore/pull/82))와 채팅 REST API 참가자 검사(SEC-04, [PR #84](https://github.com/samu9nai/hongbookstore/pull/84))를 먼저 반영했습니다. 12월 22일에는 회원 API의 이메일 노출을 막고(SEC-01, [PR #90](https://github.com/samu9nai/hongbookstore/pull/90)), 알림 구독(SEC-03, [PR #100](https://github.com/samu9nai/hongbookstore/pull/100))과 채팅 STOMP(SEC-04, [PR #102](https://github.com/samu9nai/hongbookstore/pull/102))에 인증·참가자 검사를 더해 P0 보안 결함 4건을 모두 해소했습니다.
 
 버전을 올리기 전에 "이 패키지를 정말 쓰고 있나"부터 확인하니, 불필요한 업데이트 대신 패키지 96개 분량의 의존성 트리 자체를 덜어 낼 수 있었습니다. 또 Renovate 대시보드가 0건이라고 해서 안심하지 않고 `pnpm audit`를 교차 실행해 본 덕분에, 자동화 도구 하나가 놓치고 있던 전이 취약점 26건까지 같이 정리할 수 있었습니다.
 
