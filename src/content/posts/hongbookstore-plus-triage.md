@@ -53,7 +53,7 @@ flowchart LR
 
 초기에는 보안 결함을 바로 건드리기보다 협업 문서, 저장소 구조, 빌드 도구, CI, 의존성 관리부터 정비하는 순서를 택했습니다(D-C). 그래서 10월 11일 기준으로는 P0 보안 결함 4건(SEC-01~04)이 모두 대기 상태였고, 이후 10월 29일에 구해요 글·댓글 작성자 검사(SEC-02, [PR #82](https://github.com/samu9nai/hongbookstore/pull/82))와 채팅 REST API 참가자 검사(SEC-04, [PR #84](https://github.com/samu9nai/hongbookstore/pull/84))를 먼저 반영했습니다. 12월 22일에는 회원 API의 이메일 노출(SEC-01, [PR #90](https://github.com/samu9nai/hongbookstore/pull/90)), 알림 구독 인증(SEC-03, [PR #100](https://github.com/samu9nai/hongbookstore/pull/100)), 채팅 STOMP의 인증과 참가자 검사(SEC-04, [PR #102](https://github.com/samu9nai/hongbookstore/pull/102))까지 고쳐 P0 보안 결함 4건을 모두 해소했습니다.
 
-두 분석을 맞대어 보니 한쪽만 읽을 때 안 보이던 빈틈과 과장이 꽤 뚜렷하게 드러났습니다. 물론 두 에이전트가 동시에 놓친 결함은 교차 검토만으로는 찾을 수 없고, 실제 백엔드와 DB를 띄운 통합 검증도 아직 다 채우지 못해 남은 숙제로 두고 있습니다.
+두 분석을 맞대어 보니 한쪽만 읽을 때 안 보이던 빈틈과 과장이 꽤 뚜렷하게 드러났습니다. 물론 두 에이전트가 동시에 놓친 결함은 교차 검토만으로는 찾을 수 없고, 12월에 실제 MySQL 통합 테스트를 도입했지만 전체 도메인까지는 아직 다 채우지 못해 남은 숙제로 두고 있습니다.
 
 ## 근거
 
